@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>探索手记 · 沉浸游戏 · 券04</title>
+<style>
+/* ===== 全局样式固化清单（8.3.1） ===== */
+* { box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.75;
+    background: #fdf8ef;
+    color: #3a3021;
+    padding: 40px 20px;
+    margin: 0;
+}
+/* 品牌标记（所有风格强制注入） */
+.doc-brand-mark {
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    color: #9aa7b5;
+    text-align: center;
+    margin: 0 auto 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef1f5;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.report-container {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffffffee;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 4px 24px rgba(217,119,6,0.07), 0 1px 3px rgba(0,0,0,0.04);
+}
+/* 标题 — 字号+字重双阶梯 */
+h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    border-left: 6px solid #d97706;
+    padding-left: 20px;
+    margin-top: 1em;
+    margin-bottom: 0.6em;
+    color: #78350f;
+    line-height: 1.35;
+}
+h2 { font-size: 1.4rem; font-weight: 700; margin-top: 1.6em; margin-bottom: 0.6em; color: #b45309; line-height: 1.35; }
+h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.2em; margin-bottom: 0.5em; line-height: 1.35; }
+p { margin-bottom: 1.5em; }
+/* 数据指标卡（复盘报告风招牌结构） */
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+.metric-card {
+    background: white;
+    border: 1px solid #f5e3c8;
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.metric-card .metric-value { font-size: 1.9rem; font-weight: 700; color: #d97706; display: block; }
+.metric-card .metric-label { font-size: 0.8rem; color: #8a7355; margin-top: 4px; display: block; }
+/* 时间轴 */
+.timeline { border-left: 3px solid #d97706; margin: 24px 0; padding-left: 24px; }
+.milestone { margin-bottom: 28px; position: relative; }
+.milestone::before {
+    content: ""; position: absolute; left: -31px; top: 4px;
+    width: 11px; height: 11px; border-radius: 50%; background: #d97706; border: 2px solid #fff;
+}
+.milestone-date { font-weight: 700; color: #b45309; display: block; margin-bottom: 8px; }
+/* 结论高亮框 */
+.conclusion {
+    background: #fffbeb; border-top: 4px solid #d97706; padding: 20px;
+    margin-top: 32px; border-radius: 16px; font-weight: 500;
+}
+.conclusion::before {
+    content: "通关理由"; display: block; font-weight: 700; color: #b45309; margin-bottom: 12px;
+}
+/* 表格容器 + 横滑 */
+.table-wrapper { overflow-x: auto; margin: 24px 0; border-radius: 16px; }
+.table-wrapper::after {
+    content: "← 左右滑动查看更多 →"; display: block; text-align: center;
+    font-size: 0.7rem; color: #8a9bb0; padding-top: 8px;
+}
+table { width: 100%; border-collapse: collapse; min-width: 500px; margin: 20px 0; border-radius: 16px; overflow: hidden; }
+th, td { border: 1px solid #f0e2cf; padding: 12px; text-align: left; }
+th { background: #d97706; color: #fff; }
+tr:nth-child(even) { background: #fdf8ef; }
+/* 列表 */
+ul, ol { margin: 16px 0; padding-left: 2em; }
+li { margin: 8px 0; }
+ul ul, ol ol { padding-left: 2em; }
+/* 代码 */
+code { background: #f7efe2; padding: 2px 6px; border-radius: 6px; font-family: 'JetBrains Mono','SF Mono',monospace; font-size: 0.9em; }
+pre { background: #1e1e2e; color: #e2e8f0; padding: 16px; border-radius: 12px; overflow-x: auto; line-height: 1.6; }
+pre code { background: transparent; padding: 0; }
+/* 引用 */
+blockquote { border-left: 4px solid #d97706; background: #fdf8ef; padding: 12px 16px; margin: 16px 0; border-radius: 8px; color: #6b5a3e; }
+/* 导航目录（8.7.1 固化样式） */
+.toc-container { background: #f8fafc; border-radius: 12px; padding: 16px 20px; margin-bottom: 32px; border: 1px solid #e2e8f0; }
+.toc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+.toc-title { font-weight: 700; font-size: 1rem; color: #b45309; }
+.toc-toggle { background: none; border: none; color: #b45309; cursor: pointer; font-size: 0.8rem; }
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-item { margin: 8px 0; line-height: 1.4; }
+.toc-link { text-decoration: none; color: #4a5568; font-size: 0.9rem; display: block; padding: 4px 0; transition: color 0.2s; }
+.toc-link:hover { color: #b45309; text-decoration: underline; }
+.toc-link.active { color: #b45309; font-weight: 600; border-left: 3px solid #d97706; padding-left: 8px; }
+/* 内部超链接（8.7.2 固化样式） */
+.internal-link { color: #b45309; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+.internal-link:hover { color: #78350f; text-decoration-thickness: 2px; }
+/* 响应式 */
+@media (max-width: 700px) { .two-columns { flex-direction: column; } }
+@media (max-width: 480px) {
+    body { padding: 16px; }
+    .report-container { box-shadow: none; padding: 20px; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+    .toc-container { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); }
+    .toc-list { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .toc-list.expanded { max-height: 500px; overflow-y: auto; }
+}
+</style>
+</head>
+<body>
+<div class="doc-brand-mark">汉末废柴堆 · 文心雕文龙</div>
+<div class="report-container">
+
+<h1>探索手记 · 沉浸游戏（券04）</h1>
+
+<h3>执行要点</h3>
+<p><strong>产出物清单</strong></p>
+<ul>
+<li>《探索手记》一份（通关）</li>
+<li>《探索留痕》一份（未通关，记录卡点）——本局未产生</li>
+</ul>
+
+<div class="metric-grid">
+<div class="metric-card"><span class="metric-value">通关</span><span class="metric-label">通关状态 · 共 4 关</span></div>
+<div class="metric-card"><span class="metric-value">4/4</span><span class="metric-label">知识点覆盖</span></div>
+<div class="metric-card"><span class="metric-value">5</span><span class="metric-label">关键选择次数</span></div>
+<div class="metric-card"><span class="metric-value">1</span><span class="metric-label">踩坑后重判</span></div>
+</div>
+
+<h2>一、文档信息</h2>
+<div class="table-wrapper"><table>
+<tr><th>字段</th><th>内容</th></tr>
+<tr><td>课程名</td><td>人工智能通识（大学一年级）</td></tr>
+<tr><td>单元编号</td><td>券04</td></tr>
+<tr><td>单元名</td><td>能演示≠能交付，AI 用错的四种边界</td></tr>
+<tr><td>学习方式</td><td>沉浸游戏（游戏不能停）</td></tr>
+<tr><td>起止时间</td><td>起：2026-12-07 14:17 / 止：2026-12-07 14:23</td></tr>
+<tr><td>学习次序</td><td>本单元第 1 次学习</td></tr>
+</table></div>
+
+<h2>二、本局配置</h2>
+<div class="table-wrapper"><table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>游戏名称</td><td>编辑部的四个下午</td></tr>
+<tr><td>风格 / 模式</td><td>悬疑推理 / 破案模式</td></tr>
+<tr><td>主持人 / 助手</td><td>羊祜（课程规划团队·课程项目经理）主持 / 刘禅（实习生）助手；AI 助手由诸葛亮扮演，主编由郭嘉扮演，知识点守门许劭</td></tr>
+<tr><td>难度</td><td>入门</td></tr>
+<tr><td>元素偏好</td><td>都来点（默认；AI 生成内容为前沿科技，责任与学术诚信为思政落点）</td></tr>
+<tr><td>通关情况</td><td>通关（共 4 关，其中 1 关踩坑后重判通过）</td></tr>
+</table></div>
+
+<h2>三、这一程，你走过了什么</h2>
+<p>你是校园公众号的新编辑，主编把三篇稿子拍在桌上："用 AI 快点搞定。"AI 一路说"没问题"：五个漂亮的数据、一个当场跑通的互动工具、一句"内容准确可放心发布"。第一关你只查了最夸张的那个数，被读者戳穿另外两个是编的，于是重来一遍，五个数字逐个验出处；第二关你把演示当承诺，差点上线一个换设备就崩的工具；第三关主编说"让 AI 负责"，你没接——AI 签不了字；第四关你抹掉那句替你保证的漂亮话，自己通读三篇，按下发送。四关走完，你给的理由是三条合起来：责任、正确性、不确定性。</p>
+
+<h2>四、游戏日记（逐关记录）</h2>
+<div class="timeline">
+<div class="milestone">
+<span class="milestone-date">第一幕 · 五个数据</span>
+<p>AI 给了 2000 字报道和 5 个数据。你先只查了最夸张的"转化率翻番"，其余四个放过——第二天读者截图问"参与度 35% 哪来的"，其中两个是编的。<br>重判：五个都查出处、年份、统计口径，查不到就删或标"待核实"。</p>
+</div>
+<div class="milestone">
+<span class="milestone-date">第二幕 · 这个功能我做过</span>
+<p>AI 当场演示互动人格卡，点三下就出来了，主编说"上线"。<br>你没把演示当承诺：换手机、换浏览器、拉同学并发、连点二十下，跑崩两处，修掉才上线。</p>
+</div>
+<div class="milestone">
+<span class="milestone-date">第三幕 · 谁负责</span>
+<p>实习同学用 AI 写的稿子写错校友职务，当事人找上门。主编："AI 写的，让 AI 负责。"你没接——AI 签不了字。<br>先认错更正，再往回追哪个环节没核。</p>
+</div>
+<div class="milestone">
+<span class="milestone-date">第四幕 · 交稿前</span>
+<p>五点差十分，AI 自动附了"内容准确，可放心发布"。<br>你抹掉那句保证，自己通读三篇逐项确认，按下发送。</p>
+</div>
+</div>
+<div class="table-wrapper"><table>
+<tr><th>关卡</th><th>对应知识点</th><th>用户选择</th><th>结果</th></tr>
+<tr><td>1</td><td>① 生成内容≠内容正确</td><td>只查最夸张的 → 重判：五个全查出处口径</td><td>首次踩坑，重判通过</td></tr>
+<tr><td>2</td><td>② 演示成功≠稳定可用</td><td>真机并发反复点击，跑通才上线</td><td>首次通过</td></tr>
+<tr><td>3</td><td>③ AI 无责任主体</td><td>谁发布谁负责，先认错更正</td><td>首次通过</td></tr>
+<tr><td>4</td><td>④ 需要人做最终核验</td><td>抹掉保证句，自己通读逐项确认后签字</td><td>首次通过</td></tr>
+</table></div>
+
+<h2>五、你在路上亮过哪些光</h2>
+<ul>
+<li>第一关翻车后你没躲，把五个数字逐个查回出处。</li>
+<li>第二关你没把一次漂亮的演示当承诺，自己造了真实条件去测。</li>
+<li>第三关你没顺主编的话推给 AI，认下了"发布的人负责"。</li>
+<li>第四关你抹掉了那句替你保证的漂亮话，用自己的通读签字。</li>
+<li>你把四关收成三条理由：责任、正确性、不确定性。</li>
+</ul>
+
+<h2>六、你摸到的知识，长这样</h2>
+<p>你摸到了，生成得漂亮和生成得对是两回事，AI 写出来的数字不会自带出处，查不到出处的就不该出现在稿子上。你摸到了，跑通一次只证明那一次能跑通，演示是给人看的，交付是给一千个人用的，中间隔着设备、浏览器和并发。你摸到了，AI 签不了字，也担不了责，谁按下发送谁就是责任主体——推给用户的是你的号，不是某个模型。你还摸到了，AI 从不说自己哪里没把握，那句"内容准确可放心发布"是它替你写的保证，而保证只能由验过的人来下。</p>
+
+<h2>七、如果再来一次，路可能在别处</h2>
+<ul>
+<li>第一关那条"五个都直接用、主编要快"的路没走——那条路上你会看到"快"和"可信"撞在一起时，代价落在谁头上。</li>
+<li>第三关那条"AI 与我各担一半"没走——值得看看"共同责任"在对外回复里到底成不成立。</li>
+</ul>
+
+<h2>八、陪你走这一程的人想对你说</h2>
+<p><em>（刘禅·实习生助手口吻）</em></p>
+<blockquote>我就是用户啊。读者不会先挑数字大的查，他们随手一戳就戳到那个没出处的。你后来五个都查了，我乱点也点不出毛病了。愧疚啥的不懂，但我知道：稿子发出去，站着的是你，不是它。</blockquote>
+
+<h2>九、能力信号与证据</h2>
+<blockquote>六维固定。本方式未观测到的维度写"未观测"，不得留默认值。每颗星必须附本文档内的证据定位与原话摘录。<br>星级写法：五星制，五符号连写。</blockquote>
+<div class="table-wrapper"><table>
+<tr><th>能力维度</th><th>星级（五星制）</th><th>证据（本文章节 + 原话摘录）</th><th>说明</th></tr>
+<tr><td>概念拆解</td><td>★★★★☆</td><td>四·第一幕重判："五个都查出处、年份、统计口径"</td><td>能把"数据看着对"拆成出处、年份、口径逐项验</td></tr>
+<tr><td>逻辑推演</td><td>★★★★☆</td><td>四·第三幕："AI 签不了字。先认错更正，再往回追哪个环节没核"</td><td>能从责任主体反推核验环节，四关连成一条链</td></tr>
+<tr><td>表达输出</td><td>★★★★☆</td><td>通关理由："责任、正确性、不确定性，三条合起来"</td><td>能把四关收束成有结构、可复述的理由</td></tr>
+<tr><td>动手验证</td><td>未观测</td><td>本方式不涉及动手</td><td>—</td></tr>
+<tr><td>学习韧性</td><td>★★★★☆</td><td>四·第一幕"只查了最夸张的"后重判，五个全查</td><td>踩坑后选择重来并走回正确路线</td></tr>
+<tr><td>知识迁移</td><td>★★★★★</td><td>六·"推给用户的是你的号，不是某个模型"</td><td>能把 AI 边界从公众号场景迁到通用责任判断</td></tr>
+</table></div>
+
+<h2>十、教师复核</h2>
+<blockquote>复核状态：□ 未复核　□ 已复核通过　□ 已复核调整<br>复核人：__________　日期：__________　批注：</blockquote>
+<p><strong>提示老师</strong>：本栏须人工填写。<strong>未经复核的文档禁止直接计入成绩。</strong></p>
+
+<div class="conclusion">责任、正确性、不确定性——三条合起来：人做最终核验。</div>
+
+</div>
+
+<script>
+(function () {
+    function generateTOC() {
+        var headings = document.querySelectorAll('h1, h2, h3');
+        if (headings.length < 2) return;
+        headings.forEach(function (h, i) {
+            if (!h.id) h.id = 'heading-' + i + '-' + h.textContent.trim().replace(/\s+/g, '-').slice(0, 30);
+        });
+        var html = '<div class="toc-container"><div class="toc-header"><span class="toc-title">目录</span><button class="toc-toggle">收起</button></div><ul class="toc-list">';
+        headings.forEach(function (h) {
+            var level = parseInt(h.tagName[1], 10);
+            var indent = (level - 1) * 20;
+            html += '<li class="toc-item level-' + level + '" style="margin-left:' + indent + 'px"><a href="#' + h.id + '" class="toc-link">' + h.textContent + '</a></li>';
+        });
+        html += '</ul></div>';
+        var c = document.querySelector('.report-container');
+        if (c && !document.querySelector('.toc-container')) c.insertAdjacentHTML('afterbegin', html);
+    }
+    function initTOC() {
+        var toggle = document.querySelector('.toc-toggle');
+        var list = document.querySelector('.toc-list');
+        if (toggle && list) toggle.addEventListener('click', function () {
+            list.classList.toggle('expanded');
+            toggle.textContent = list.classList.contains('expanded') ? '收起' : '展开';
+        });
+        document.querySelectorAll('.toc-link').forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                var t = document.getElementById(link.getAttribute('href').substring(1));
+                if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.pushState(null, null, '#' + t.id); }
+            });
+        });
+        window.addEventListener('scroll', function () {
+            var current = '';
+            document.querySelectorAll('h1, h2, h3').forEach(function (h) {
+                var r = h.getBoundingClientRect();
+                if (r.top <= 100 && r.bottom >= 0) current = h.id;
+            });
+            document.querySelectorAll('.toc-link').forEach(function (l) {
+                l.classList.remove('active');
+                if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+            });
+        });
+    }
+    function createLinks() {
+        document.querySelectorAll('table').forEach(function (t, i) { if (!t.id) t.id = 'tbl-' + (i + 1); });
+        var heads = document.querySelectorAll('h1, h2, h3');
+        var map = new Map();
+        heads.forEach(function (h, i) { var txt = h.textContent.trim(); map.set(i + 1, { id: h.id, text: txt }); map.set(txt, { id: h.id, text: txt }); });
+        var patterns = [
+            { re: /详见第(\d+)章/g, f: function (m, n) { return '<a href="#' + (map.get(+n) || {}).id + '" class="internal-link">' + m + '</a>'; } },
+            { re: /见第(\d+)节/g, f: function (m, n) { return '<a href="#' + (map.get(+n) || {}).id + '" class="internal-link">' + m + '</a>'; } },
+            { re: /见表(\d+)/g, f: function (m, n) { return '<a href="#tbl-' + n + '" class="internal-link">' + m + '</a>'; } }
+        ];
+        document.querySelectorAll('p, li, blockquote').forEach(function (el) {
+            var html = el.innerHTML, changed = false;
+            patterns.forEach(function (p) {
+                if (p.re.test(html)) { html = html.replace(p.re, p.f); changed = true; }
+            });
+            if (changed) el.innerHTML = html;
+        });
+        document.querySelectorAll('.internal-link').forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                var t = document.querySelector(link.getAttribute('href'));
+                if (t) {
+                    t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    t.style.transition = 'background 0.3s';
+                    t.style.background = '#fef3c7';
+                    setTimeout(function () { t.style.background = ''; }, 1500);
+                }
+            });
+        });
+    }
+    generateTOC();
+    createLinks();
+    initTOC();
+})();
+</script>
+</body>
+</html>

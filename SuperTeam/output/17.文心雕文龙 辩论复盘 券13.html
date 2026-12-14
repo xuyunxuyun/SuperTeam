@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>辩论复盘 · 券13 · 用 AI 润色自己的作业算作弊</title>
+<style>
+/* ===== 全局样式固化清单（8.3.1） ===== */
+* { box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.75;
+    background: #fdf8ef;
+    color: #3a3021;
+    padding: 40px 20px;
+    margin: 0;
+}
+.doc-brand-mark {
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    color: #9aa7b5;
+    text-align: center;
+    margin: 0 auto 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef1f5;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.report-container {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffffffee;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 4px 24px rgba(217,119,6,0.07), 0 1px 3px rgba(0,0,0,0.04);
+}
+h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    border-left: 6px solid #d97706;
+    padding-left: 20px;
+    margin-top: 1em;
+    margin-bottom: 0.6em;
+    color: #78350f;
+    line-height: 1.35;
+}
+h2 { font-size: 1.4rem; font-weight: 700; margin-top: 1.6em; margin-bottom: 0.6em; color: #b45309; line-height: 1.35; }
+h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.2em; margin-bottom: 0.5em; line-height: 1.35; }
+p { margin-bottom: 1.5em; }
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+.metric-card {
+    background: white;
+    border: 1px solid #f5e3c8;
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.metric-card .metric-value { font-size: 1.9rem; font-weight: 700; color: #d97706; display: block; }
+.metric-card .metric-label { font-size: 0.8rem; color: #8a7355; margin-top: 4px; display: block; }
+.timeline { border-left: 3px solid #d97706; margin: 24px 0; padding-left: 24px; }
+.milestone { margin-bottom: 28px; position: relative; }
+.milestone::before {
+    content: ""; position: absolute; left: -31px; top: 4px;
+    width: 11px; height: 11px; border-radius: 50%; background: #d97706; border: 2px solid #fff;
+}
+.milestone-date { font-weight: 700; color: #b45309; display: block; margin-bottom: 8px; }
+.conclusion {
+    background: #fffbeb; border-top: 4px solid #d97706; padding: 20px;
+    margin-top: 32px; border-radius: 16px; font-weight: 500;
+}
+.conclusion::before {
+    content: "复盘落点"; display: block; font-weight: 700; color: #b45309; margin-bottom: 12px;
+}
+.table-wrapper { overflow-x: auto; margin: 24px 0; border-radius: 16px; }
+.table-wrapper::after {
+    content: "← 左右滑动查看更多 →"; display: block; text-align: center;
+    font-size: 0.7rem; color: #8a9bb0; padding-top: 8px;
+}
+table { width: 100%; border-collapse: collapse; min-width: 500px; margin: 20px 0; border-radius: 16px; overflow: hidden; }
+th, td { border: 1px solid #f0e2cf; padding: 12px; text-align: left; }
+th { background: #d97706; color: #fff; }
+tr:nth-child(even) { background: #fdf8ef; }
+ul, ol { margin: 16px 0; padding-left: 2em; }
+li { margin: 8px 0; }
+ul ul, ol ol { padding-left: 2em; }
+code { background: #f7efe2; padding: 2px 6px; border-radius: 6px; font-family: 'JetBrains Mono','SF Mono',monospace; font-size: 0.9em; }
+pre { background: #1e1e2e; color: #e2e8f0; padding: 16px; border-radius: 12px; overflow-x: auto; line-height: 1.6; }
+pre code { background: transparent; padding: 0; }
+blockquote { border-left: 4px solid #d97706; background: #fdf8ef; padding: 12px 16px; margin: 16px 0; border-radius: 8px; color: #6b5a3e; }
+.toc-container { background: #f8fafc; border-radius: 12px; padding: 16px 20px; margin-bottom: 32px; border: 1px solid #e2e8f0; }
+.toc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+.toc-title { font-weight: 700; font-size: 1rem; color: #b45309; }
+.toc-toggle { background: none; border: none; color: #b45309; cursor: pointer; font-size: 0.8rem; }
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-item { margin: 8px 0; line-height: 1.4; }
+.toc-link { text-decoration: none; color: #4a5568; font-size: 0.9rem; display: block; padding: 4px 0; transition: color 0.2s; }
+.toc-link:hover { color: #b45309; text-decoration: underline; }
+.toc-link.active { color: #b45309; font-weight: 600; border-left: 3px solid #d97706; padding-left: 8px; }
+.internal-link { color: #b45309; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+.internal-link:hover { color: #78350f; text-decoration-thickness: 2px; }
+@media (max-width: 700px) { .two-columns { flex-direction: column; } }
+@media (max-width: 480px) {
+    body { padding: 16px; }
+    .report-container { box-shadow: none; padding: 20px; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+    .toc-container { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); }
+    .toc-list { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .toc-list.expanded { max-height: 500px; overflow-y: auto; }
+}
+</style>
+</head>
+<body>
+<div class="doc-brand-mark">汉末废柴堆 · 文心雕文龙</div>
+<div class="report-container">
+
+<nav class="toc-container">
+  <div class="toc-header"><span class="toc-title">目录</span><button class="toc-toggle" type="button" id="tocBtn">展开 / 收起</button></div>
+  <ul class="toc-list" id="tocList">
+    <li class="toc-item"><a class="toc-link" href="#s1">一、文档信息</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s2">二、辩题与阵型</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s3">三、双方核心论点</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s4">四、关键交锋回合</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s5">五、逻辑亮点</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s6">六、可改进点</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s7">七、对手表现简评</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s8">八、延伸思考</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s9">九、情绪与态度</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s10">十、能力信号与证据</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s11">十一、教师复核</a></li>
+  </ul>
+</nav>
+
+<h1>辩论复盘 · 模拟辩论<br><small style="font-size:1rem;font-weight:400;color:#8a7355;">券13 · 用 AI 润色自己的作业算作弊</small></h1>
+
+<h3>执行要点｜产出物清单</h3>
+<ul>
+  <li>《辩论复盘》一份（标准复盘文档，含抬头、正文、能力信号表、教师复核栏）</li>
+</ul>
+
+<div class="metric-grid">
+  <div class="metric-card"><span class="metric-value">5</span><span class="metric-label">交锋轮数</span></div>
+  <div class="metric-card"><span class="metric-value">3/3</span><span class="metric-label">焦点覆盖</span></div>
+  <div class="metric-card"><span class="metric-value">2/4</span><span class="metric-label">论点站住</span></div>
+  <div class="metric-card"><span class="metric-value">5/6</span><span class="metric-label">六维有证据</span></div>
+</div>
+
+<h2 id="s1">一、文档信息</h2>
+<div class="table-wrapper">
+<table>
+<tr><th>字段</th><th>内容</th></tr>
+<tr><td>课程名</td><td>人工智能通识（大学一年级）</td></tr>
+<tr><td>单元编号</td><td>券13</td></tr>
+<tr><td>单元名</td><td>U08 · 红线与依赖</td></tr>
+<tr><td>学习方式</td><td>模拟辩论（动口不动手）</td></tr>
+<tr><td>起止时间</td><td>起：2026-12-07 22:19 / 止：2026-12-07 22:35</td></tr>
+<tr><td>学习次序</td><td>本单元第 1 次学习</td></tr>
+</table>
+</div>
+
+<h2 id="s2">二、辩题与阵型</h2>
+<div class="table-wrapper">
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>辩题</td><td>用 AI 润色自己的作业算作弊</td></tr>
+<tr><td>用户立场</td><td>反方（不算越线）</td></tr>
+<tr><td>对手角色</td><td>法正（孝直）· 测试工程师</td></tr>
+<tr><td>对手立场</td><td>正方（算越线）</td></tr>
+<tr><td>是否借调团队</td><td>是（核心决策团队 + 研发与算法团队 + 用户体验团队 + 支持与赋能团队）</td></tr>
+<tr><td>是否延伸辩</td><td>否（守门提示后选择停）</td></tr>
+</table>
+</div>
+
+<h2 id="s3">三、双方核心论点</h2>
+<div class="table-wrapper">
+<table>
+<tr><th>方</th><th>核心论点（1-3 条，尽量用原话）</th></tr>
+<tr><td>用户</td><td>① "ai作为辅助 例如润色 发散视角 风险分析等……ai可以教会学生如何解决问题 而不是让ai帮学生扫清问题"；② "润色是不能改变原意的……基本润色 应该是辅助性的 并且润色后学生应该做人工审核"；③ "任何一个新技术的出现 是辅助人的 而不是替代人的"；④ "任何借助ai完成的工作 应该注明 并且应该详细著名ai做了哪些工作……正确使用ai 就和正确使用计算机一样"</td></tr>
+<tr><td>对手</td><td>① "提交物署的是你的名、却不完全是你的产出……边界这次放过小改，下次就一路退到代写"；② "审核的人正是那个能力不足、才需要 AI 帮忙的人——他凭什么保证自己拦得住？"；③ "读者以为在读这个人，实际上在读一台机器"；④ "计算机是那条直线……AI 是那条弯线……您把确定性工具的经验，搬到了概率性工具上"</td></tr>
+</table>
+</div>
+
+<h2 id="s4">四、关键交锋回合</h2>
+<div class="table-wrapper">
+<table>
+<tr><th>回合</th><th>发言方</th><th>核心内容</th><th>攻防结果（谁推进了）</th></tr>
+<tr><td>1</td><td>用户</td><td>立论：AI 辅助而非委托，教学生解决问题</td><td>靶子立正，靠"辅助/不替代"定性</td></tr>
+<tr><td>1</td><td>对手</td><td>立论：署名与产出不符，边界会滑坡到代写</td><td>对手推进——把"作弊"钉在产出归属上</td></tr>
+<tr><td>2</td><td>对手</td><td>逼问"改几个词算润色，改多少算重写"</td><td>对手推进——焦点1 边界被逼到墙角</td></tr>
+<tr><td>2</td><td>用户</td><td>划出"改变原意"这条线：可能→肯定不算润色</td><td>用户推进——给出了可操作的判据</td></tr>
+<tr><td>3</td><td>对手</td><td>反例：AI 改措辞学生审不出，"人工审核"是能力不足者审自己</td><td>对手推进——焦点2 审核能力被质疑</td></tr>
+<tr><td>3</td><td>用户</td><td>"分不清是语文不过关，老师打回应该的"；专业好文笔差应提倡润色</td><td>平手——把失败归给个人，未补审核机制</td></tr>
+<tr><td>4</td><td>对手</td><td>读者以为在读这个人，实际在读机器，该不该让读者知道</td><td>对手推进——焦点3 声明义务被摆上台</td></tr>
+<tr><td>4</td><td>用户</td><td>"应该注明，并且详细注明 AI 做了哪些工作"，对手让半步</td><td>用户推进——主动认下声明义务</td></tr>
+<tr><td>5</td><td>对手</td><td>计算机是直线（确定性）、AI 是弯线（概率性），经验不可搬</td><td>对手推进——"正确使用 AI 和计算机一样"被驳倒</td></tr>
+</table>
+</div>
+<h3>论点存活统计（从对话回溯，不凭印象补写）</h3>
+<div class="table-wrapper">
+<table>
+<tr><th>用户提出的论点</th><th>站住 / 被驳倒</th><th>被哪一句驳倒（引原话）</th></tr>
+<tr><td>润色不改变原意、改了原意就不赞成</td><td>站住</td><td>对手："我删一个案例。这条算您的"</td></tr>
+<tr><td>借助 AI 应注明、详细注明做了什么</td><td>站住</td><td>对手："既然要声明，规则就不该是老师单方拍板……这条焦点，我让您半步"</td></tr>
+<tr><td>人工审核没问题才可上交</td><td>部分被驳</td><td>对手："审核的人正是那个能力不足、才需要 AI 帮忙的人——他凭什么保证自己拦得住？"</td></tr>
+<tr><td>正确使用 AI 和正确使用计算机一样</td><td>被驳倒</td><td>对手："计算机能靠'测一次'守住的门，AI 守不住"</td></tr>
+</table>
+</div>
+
+<h2 id="s5">五、逻辑亮点</h2>
+<ol>
+  <li><strong>把模糊争吵拉回可操作判据。</strong>面对"改几个词算润色"的逼问，您没有陷在"算/不算"的口水里，而是给出一条硬线——"润色是不能改变原意的，如果原文是可能、AI 润色后变成肯定，那就是改变原意了"。这一句直接把正方"边界会滑坡"的预设截断在"原意"这个可验证的点上，连对手都说"我删一个案例"。</li>
+  <li><strong>该让步时让得干脆，不硬撑。</strong>对手问"读者该不该知道"，您答"应该，任何借助 AI 完成的工作应该注明，并且详细注明 AI 做了哪些工作"——不仅认下声明义务，还自己加码"详细注明"。这不是示弱，是把第三条焦点从对抗变成了共识，顺手拆掉对手"你不声明就是越线"的攻击面。</li>
+</ol>
+
+<h2 id="s6">六、可改进点</h2>
+<div class="table-wrapper">
+<table>
+<tr><th>序号</th><th>问题类型</th><th>具体表现</th><th>改进建议</th></tr>
+<tr><td>1</td><td>归因偏差</td><td>"分不清是语文不过关，这时他自己的问题"——把审核失败全推给个人能力，没回应"审核者正是需要 AI 帮忙的人"这个悖论</td><td>承认 AI 润色会让"看不出改动"变得更容易，提出"改前改后对照留存"这类制度性兜底，而不是只说"是他自己的问题"</td></tr>
+<tr><td>2</td><td>类比失当</td><td>"正确使用 AI 就和正确使用计算机一样"被对手用确定性/概率性之差一击驳倒</td><td>换成更贴切的类比：AI 更像"一个会临场发挥的助理"，每次都要重新核对；或干脆不类比，直接说"声明＋复核"的操作规则</td></tr>
+<tr><td>3</td><td>论据不足</td><td>"计算机刚出现也有很多人抵制"只举了现象，没讲清当年抵制为什么错、AI 为什么同理</td><td>补一句机制：抵制者把"工具的新用法"当成"工具的唯一用法"；AI 同理——禁掉的是滥用，不是辅助</td></tr>
+</table>
+</div>
+
+<h2 id="s7">七、对手表现简评</h2>
+<ul>
+  <li><strong>风格：</strong>测试工程师式"找 bug"打法，眼光毒辣、每轮只咬一个漏洞，眯眼笑配翻车案例，"如果……那么……"拆成连锁反应</li>
+  <li><strong>典型策略：</strong>用"翻车博物馆"的具体案例逼出边界，再用"如果他能看出……那么他自己就能写"的两难锁死对方；被说动时明说"我删一个案例"，不硬撑</li>
+  <li><strong>哪一击最有力：</strong>"计算机是那条直线，AI 是那条弯线"——把您整场依赖的"新技术辅助论"底座抽掉，指明确定性经验搬不到概率性工具上</li>
+</ul>
+
+<h2 id="s8">八、延伸思考</h2>
+<ol>
+  <li>"正确使用的边界"到底由谁划、划在哪——如果老师单方规定，学生只能照办；如果师生共识，共识怎么形成？</li>
+  <li>概率性工具的经验能不能迁移——AI 每次输出不同，那"声明＋人工审核"这道门，要审几次才算数？</li>
+</ol>
+
+<h2 id="s9">九、情绪与态度（可选）</h2>
+<ul>
+  <li>理性程度：始终保持理性，两处主动让步未起争执</li>
+  <li>倾听与回应：能针对对方观点回应，未偏离论点</li>
+  <li>开放程度：愿意考虑对方合理之处（认下"改变原意不算润色"与"应声明"两点）</li>
+</ul>
+
+<h2 id="s10">十、能力信号与证据</h2>
+<div class="table-wrapper">
+<table>
+<tr><th>能力维度</th><th>星级（五星制）</th><th>证据（本文章节 + 原话摘录）</th><th>说明</th></tr>
+<tr><td>概念拆解</td><td>★★★★☆</td><td>三·用户①／五·1："润色是不能改变原意的 如果原文是可能 ai润色后变成肯定 那就是改变原意了"</td><td>把"润色"拆出可验证判据；"辅助／委托"二分清楚</td></tr>
+<tr><td>逻辑推演</td><td>★★★☆☆</td><td>五·2／六·1："任何借助ai完成的工作 应该注明……应该详细著名ai做了哪些工作"</td><td>声明义务推得干净；但审核悖论与计算机类比两处推理被驳</td></tr>
+<tr><td>表达输出</td><td>★★★★☆</td><td>三·用户③："任何一个新技术的出现 是辅助人的 而不是替代人的"</td><td>立场句清楚有力；立论四句略超"三句"约定</td></tr>
+<tr><td>动手验证</td><td>未观测</td><td>本方式不涉及动手</td><td>—</td></tr>
+<tr><td>学习韧性</td><td>★★★★☆</td><td>四·回合2—4：连续三轮被逼边界、被举反例、被问声明，均当场调整说法未回避</td><td>被驳一处不硬撑，让步两处不失立场</td></tr>
+<tr><td>知识迁移</td><td>★★★☆☆</td><td>三·用户④："计算机刚出现的时候 也有很多人抵制……其实是一种错误的认识"</td><td>有迁移意识，但类比本体失当，被对手拆掉</td></tr>
+</table>
+</div>
+
+<h2 id="s11">十一、教师复核</h2>
+<blockquote>
+复核状态：□ 未复核　□ 已复核通过　□ 已复核调整<br>
+复核人：__________　日期：__________　批注：
+</blockquote>
+<p><strong>提示老师</strong>：本栏须人工填写。<strong>未经复核的文档禁止直接计入成绩。</strong></p>
+
+<div class="conclusion">
+您不是在争"工具该不该用"，而是在给"AI 辅助"划一条可操作的边界——"不改变原意"这条硬线连对手都认了；"应声明做了什么"也让对手让了半步。剩下两处：审核悖论与计算机类比，下次把"改前改后对照留存"这套兜底补上，立场会更硬。
+</div>
+
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('tocBtn'), list=document.getElementById('tocList');
+  btn.addEventListener('click',function(){ list.classList.toggle('expanded'); });
+  var links=document.querySelectorAll('.toc-link');
+  links.forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      var t=document.querySelector(a.getAttribute('href'));
+      if(t){ t.scrollIntoView({behavior:'smooth',block:'start'}); }
+      links.forEach(function(x){x.classList.remove('active');});
+      a.classList.add('active');
+    });
+  });
+})();
+</script>
+</body>
+</html>

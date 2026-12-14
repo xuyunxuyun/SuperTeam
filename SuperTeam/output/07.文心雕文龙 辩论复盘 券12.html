@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>辩论复盘 · 模拟辩论 · 券12</title>
+<style>
+/* ===== 全局样式固化清单（8.3.1） ===== */
+* { box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.75;
+    background: #fdf8ef;
+    color: #3a3021;
+    padding: 40px 20px;
+    margin: 0;
+}
+.doc-brand-mark {
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    color: #9aa7b5;
+    text-align: center;
+    margin: 0 auto 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef1f5;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.report-container {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffffffee;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 4px 24px rgba(217,119,6,0.07), 0 1px 3px rgba(0,0,0,0.04);
+}
+h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    border-left: 6px solid #d97706;
+    padding-left: 20px;
+    margin-top: 1em;
+    margin-bottom: 0.6em;
+    color: #78350f;
+    line-height: 1.35;
+}
+h2 { font-size: 1.4rem; font-weight: 700; margin-top: 1.6em; margin-bottom: 0.6em; color: #b45309; line-height: 1.35; }
+h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.2em; margin-bottom: 0.5em; line-height: 1.35; }
+p { margin-bottom: 1.5em; }
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+.metric-card {
+    background: white;
+    border: 1px solid #f5e3c8;
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.metric-card .metric-value { font-size: 1.9rem; font-weight: 700; color: #d97706; display: block; }
+.metric-card .metric-label { font-size: 0.8rem; color: #8a7355; margin-top: 4px; display: block; }
+.timeline { border-left: 3px solid #d97706; margin: 24px 0; padding-left: 24px; }
+.milestone { margin-bottom: 28px; position: relative; }
+.milestone::before {
+    content: ""; position: absolute; left: -31px; top: 4px;
+    width: 11px; height: 11px; border-radius: 50%; background: #d97706; border: 2px solid #fff;
+}
+.milestone-date { font-weight: 700; color: #b45309; display: block; margin-bottom: 8px; }
+.conclusion {
+    background: #fffbeb; border-top: 4px solid #d97706; padding: 20px;
+    margin-top: 32px; border-radius: 16px; font-weight: 500;
+}
+.conclusion::before {
+    content: "复盘落点"; display: block; font-weight: 700; color: #b45309; margin-bottom: 12px;
+}
+.table-wrapper { overflow-x: auto; margin: 24px 0; border-radius: 16px; }
+.table-wrapper::after {
+    content: "← 左右滑动查看更多 →"; display: block; text-align: center;
+    font-size: 0.7rem; color: #8a9bb0; padding-top: 8px;
+}
+table { width: 100%; border-collapse: collapse; min-width: 500px; margin: 20px 0; border-radius: 16px; overflow: hidden; }
+th, td { border: 1px solid #f0e2cf; padding: 12px; text-align: left; }
+th { background: #d97706; color: #fff; }
+tr:nth-child(even) { background: #fdf8ef; }
+ul, ol { margin: 16px 0; padding-left: 2em; }
+li { margin: 8px 0; }
+ul ul, ol ol { padding-left: 2em; }
+code { background: #f7efe2; padding: 2px 6px; border-radius: 6px; font-family: 'JetBrains Mono','SF Mono',monospace; font-size: 0.9em; }
+pre { background: #1e1e2e; color: #e2e8f0; padding: 16px; border-radius: 12px; overflow-x: auto; line-height: 1.6; }
+pre code { background: transparent; padding: 0; }
+blockquote { border-left: 4px solid #d97706; background: #fdf8ef; padding: 12px 16px; margin: 16px 0; border-radius: 8px; color: #6b5a3e; }
+.toc-container { background: #f8fafc; border-radius: 12px; padding: 16px 20px; margin-bottom: 32px; border: 1px solid #e2e8f0; }
+.toc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+.toc-title { font-weight: 700; font-size: 1rem; color: #b45309; }
+.toc-toggle { background: none; border: none; color: #b45309; cursor: pointer; font-size: 0.8rem; }
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-item { margin: 8px 0; line-height: 1.4; }
+.toc-link { text-decoration: none; color: #4a5568; font-size: 0.9rem; display: block; padding: 4px 0; transition: color 0.2s; }
+.toc-link:hover { color: #b45309; text-decoration: underline; }
+.toc-link.active { color: #b45309; font-weight: 600; border-left: 3px solid #d97706; padding-left: 8px; }
+.internal-link { color: #b45309; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+.internal-link:hover { color: #78350f; text-decoration-thickness: 2px; }
+@media (max-width: 700px) { .two-columns { flex-direction: column; } }
+@media (max-width: 480px) {
+    body { padding: 16px; }
+    .report-container { box-shadow: none; padding: 20px; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+    .toc-container { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); }
+    .toc-list { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .toc-list.expanded { max-height: 500px; overflow-y: auto; }
+}
+</style>
+</head>
+<body>
+<div class="doc-brand-mark">汉末废柴堆 · 文心雕文龙</div>
+<div class="report-container">
+
+<h1>辩论复盘 · 模拟辩论（券12）</h1>
+
+<h3>执行要点</h3>
+<p><strong>产出物清单</strong></p>
+<ul>
+<li>《辩论复盘》一份（标准复盘文档，含抬头、正文、能力信号表、教师复核栏）</li>
+</ul>
+
+<div class="metric-grid">
+<div class="metric-card"><span class="metric-value">5 轮</span><span class="metric-label">交锋总轮数</span></div>
+<div class="metric-card"><span class="metric-value">3 / 3</span><span class="metric-label">焦点覆盖</span></div>
+<div class="metric-card"><span class="metric-value">5 / 14</span><span class="metric-label">论点站住</span></div>
+<div class="metric-card"><span class="metric-value">5 / 6</span><span class="metric-label">能力维度有证据</span></div>
+</div>
+
+<h2>一、文档信息</h2>
+<div class="table-wrapper"><table>
+<tr><th>字段</th><th>内容</th></tr>
+<tr><td>课程名</td><td>人工智能通识（大学一年级）</td></tr>
+<tr><td>单元编号</td><td>券12</td></tr>
+<tr><td>单元名</td><td>U07 · AI 的利与弊</td></tr>
+<tr><td>学习方式</td><td>模拟辩论（动口不动手）</td></tr>
+<tr><td>起止时间</td><td>起：2026-12-07 16:58 / 止：2026-12-07 17:21</td></tr>
+<tr><td>学习次序</td><td>本单元第 1 次学习</td></tr>
+</table></div>
+
+<h2>二、辩题与阵型</h2>
+<div class="table-wrapper"><table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>辩题</td><td>AI 让大一学生学得更好（券12 辩题①）</td></tr>
+<tr><td>用户立场</td><td>正方</td></tr>
+<tr><td>对手角色</td><td>诸葛亮（孔明，核心决策团队·产品总监）</td></tr>
+<tr><td>对手立场</td><td>反方</td></tr>
+<tr><td>是否借调团队</td><td>是（核心决策团队为必须依赖；另在席课程规划、媒体设计、实习生团队）</td></tr>
+<tr><td>是否延伸辩</td><td>否（三条焦点内收束）</td></tr>
+</table></div>
+
+<h2>三、双方核心论点</h2>
+<div class="table-wrapper"><table>
+<tr><th>方</th><th>核心论点（1-3 条，尽量用原话）</th></tr>
+<tr><td>用户</td><td>"任何一个新技术的出现 都是为了让人类做得更好"；"效率是理解的更深……ai具备知识迁移的能力 可以从不同领域 不同角度帮助学习者理清"；"不再以最终答案作为标准 而是学习的过程"</td></tr>
+<tr><td>对手</td><td>"初衷不等于结果"——技术初衷好不等于结果好；"永远错不了的命题什么都没说"——"没掌握正确用法"不可证伪；"把 AI 换成勤快助教，您这套话一个字都不用改"——正方未证 AI 的不可替代性</td></tr>
+</table></div>
+
+<h2>四、关键交锋回合</h2>
+<div class="table-wrapper"><table>
+<tr><th>回合</th><th>发言方</th><th>核心内容</th><th>攻防结果（谁推进了）</th></tr>
+<tr><td>1</td><td>用户</td><td>立论：新技术初衷让人更好；否认者没掌握正确用法</td><td>靶子立起</td></tr>
+<tr><td>1</td><td>对手</td><td>拆三层：初衷≠结果、"没掌握用法"是循环论证、"学得更好"未定义</td><td>对手推进——首轮两条论点被驳</td></tr>
+<tr><td>2</td><td>用户</td><td>回应三焦点：效率=理解更深（知识迁移）；不让 AI 代答、必须自己思考；评估思考本身</td><td>用户推进——"必须自己思考"站住</td></tr>
+<tr><td>2</td><td>对手</td><td>快≠懂；知识迁移的"多角度"没核验就是"五种看着通顺的说法"</td><td>对手推进——"效率=理解"被驳</td></tr>
+<tr><td>3</td><td>用户</td><td>验证式用法：拿自己的思考让 AI 分析；用久了会意识到；老师应负责</td><td>僵持——验证式被拆，老师角色站稳</td></tr>
+<tr><td>3</td><td>对手</td><td>验证的资格：学生交"自以为对的思考"、AI 还"自以为对的判断"；"把老师拉进来兜底"等于承认学生划不住边界</td><td>对手推进</td></tr>
+<tr><td>4</td><td>用户</td><td>问题无绝对对错、只有合适与否；AI 帮老师承担工作、老师做最终决策</td><td>用户推进——"合适与否"站住，孔明当场认这是"最结实的一句"</td></tr>
+<tr><td>4</td><td>对手</td><td>正方主语从学生换成老师；四轮排成退守线；换成勤快助教照样成立</td><td>对手推进——正方核心命题被抽空</td></tr>
+<tr><td>5</td><td>用户</td><td>旧考核标准评不了新能力；考核学习过程、思考方式、辨别判断能力</td><td>僵持——"考核要变"站住，"怎么落地"被拆</td></tr>
+<tr><td>5</td><td>对手</td><td>过程要打分就得落成产物，而"我的思考过程"AI 也能写；辨别能力需专业底子，大一学生还没有</td><td>对手推进</td></tr>
+</table></div>
+
+<h3>论点存活统计（从对话回溯，不凭印象补写）</h3>
+<div class="table-wrapper"><table>
+<tr><th>用户提出的论点</th><th>站住 / 被驳倒</th><th>被哪一句驳倒（引原话）</th></tr>
+<tr><td>新技术初衷是让人更好</td><td>被驳倒</td><td>"初衷不等于结果……您拿意图去证明结果，这一步跳过去了"</td></tr>
+<tr><td>否认者没掌握正确用法</td><td>被驳倒</td><td>"永远错不了的话，其实什么都没说"</td></tr>
+<tr><td>效率就是理解更深</td><td>被驳倒</td><td>"快，和懂，是两个刻度……您把前者改叫后者，名字换了，东西没换"</td></tr>
+<tr><td>AI 知识迁移、多角度理清</td><td>被驳倒</td><td>"那不是五种理解，是五种看着都通顺的说法"</td></tr>
+<tr><td>不让 AI 代答、必须自己思考</td><td>站住</td><td>—</td></tr>
+<tr><td>答案不值钱、过程值钱</td><td>站住</td><td>—</td></tr>
+<tr><td>评估应转向思考本身</td><td>站住</td><td>—</td></tr>
+<tr><td>验证式用法：拿思考让 AI 分析</td><td>被驳倒</td><td>"两个都没验过的东西碰在一起，凭什么碰出真理"</td></tr>
+<tr><td>用一段时间会意识到</td><td>被驳倒</td><td>"多少人用了一学期也没意识到"</td></tr>
+<tr><td>问题无绝对对错、只有合适与否</td><td>站住</td><td>—</td></tr>
+<tr><td>学校老师应负责、最终决策归老师</td><td>站住</td><td>—</td></tr>
+<tr><td>考核标准必须变</td><td>站住</td><td>—</td></tr>
+<tr><td>考核学习过程、辨别判断能力</td><td>被驳倒</td><td>"判断 AI 那句'这里有问题'是对的？他本来就知道，就不必问；他不知道，就验不了"</td></tr>
+<tr><td>AI 让大一学生学得更好（核心命题）</td><td>被驳倒</td><td>"把 AI 整个拿掉，换成一个勤快、不出错、随叫随到的助教，您这套话一个字都不用改"</td></tr>
+</table></div>
+
+<h2>五、逻辑亮点</h2>
+<div class="timeline">
+<div class="milestone">
+<span class="milestone-date">亮点一 · "合适与不合适"的框架</span>
+<p>"一个问题不是简单的对与错 而是合适与不合适"——把辩题从二元对错拉到情境判断，连反方孔明都当场认它是"今天最结实的一句"，是全场最有价值的重构。</p>
+</div>
+<div class="milestone">
+<span class="milestone-date">亮点二 · "验证式用法"的提出</span>
+<p>"不是找他要答案 而是拿着自己的思考过程让他去帮助分析 哪里做的好 哪里有问题"——把 AI 从"答案提供者"重新定义成"思考的陪练"，逼得对手从"用不用"转到"谁有资格验证"的新战场。</p>
+</div>
+<div class="milestone">
+<span class="milestone-date">亮点三 · 把老师拉进论证</span>
+<p>"AI 时代的学习本来就不是 AI 代替老师 而是帮助老师承担一部分工作"——虽被指为"退守"，但把辩题从"人与 AI 的二选一"扩展成"教学系统中的人机分工"，让"人的判断是最后一道关"落到了具体角色上。</p>
+</div>
+</div>
+
+<h2>六、可改进点</h2>
+<div class="table-wrapper"><table>
+<tr><th>序号</th><th>问题类型</th><th>具体表现</th><th>改进建议</th></tr>
+<tr><td>1</td><td>核心概念未定义</td><td>"学得更好"全程未给出可检验标准，导致对手第一层就问"什么叫更好"</td><td>立论时先把关键词锚定："更好"指理解深度还是交稿速度，二选一并给出判据</td></tr>
+<tr><td>2</td><td>循环论证</td><td>"否认者没掌握正确用法"把所有反例划进"不会用"的筐，不可证伪</td><td>改用可证伪表述："按教程操作仍出错的比例"之类可观测指标</td></tr>
+<tr><td>3</td><td>立场退守未察觉</td><td>四轮从"AI 让人学得更好"退到"老师做最终决策"，用户未意识到主语已经换了</td><td>每轮自问："我这句还在说 AI 不可替代吗？"换成一本好教材也成立，就说明偏题了</td></tr>
+<tr><td>4</td><td>落地性不足</td><td>"考核学习过程"被问"过程怎么考"时，答不出可打分的产物形式</td><td>补一层设计：过程留痕＋口头追问＋AI 使用声明，让"过程"有可查的载体</td></tr>
+</table></div>
+
+<h2>七、对手表现简评</h2>
+<ul>
+<li><strong>风格</strong>：体系化、层层闭环，每轮只攻一个点；惯用"我拆三层""我只问一句""把话说死"，语速不快但每句都压在关节上。</li>
+<li><strong>典型策略</strong>：拆概念（初衷／结果、快／懂）、指出不可证伪、把对方多轮发言排成"退守线"、做替换检验（换成勤快助教）。</li>
+<li><strong>哪一击最有力</strong>：末轮的替换检验——"把 AI 整个拿掉，换成一个勤快、不出错、随叫随到的助教，您这套话一个字都不用改"，一句话抽掉了正方论证里 AI 的不可替代性。</li>
+</ul>
+
+<h2>八、延伸思考</h2>
+<ol>
+<li>如果把辩题换成"AI 让会用它的人学得更好"，正方是否就能站住？——这局的正反之争，有多少是"AI"这个词带来的？</li>
+<li>"合适与不合适"的判断力本身从哪来？如果它恰恰来自踩过的坑，那 AI 抹平了踩坑的过程，是不是同时也抹掉了判断力的来源？</li>
+</ol>
+
+<h2>九、情绪与态度（可选）</h2>
+<ul>
+<li>理性程度：始终保持理性</li>
+<li>倾听与回应：能针对对方观点回应，且在被拆后主动调整论证角度（从"效率"转到"验证式"再转到"合适与否"）</li>
+<li>开放程度：愿意承认对方合理之处（如认下"老师角色不可忽略"），但立场始终守在正方，未中途倒戈</li>
+</ul>
+
+<h2>十、能力信号与证据</h2>
+<blockquote>六维固定。本方式未观测到的维度写"未观测"，不得留默认值。每颗星必须附本文档内的证据定位与原话摘录。<br>星级写法：五星制，五符号连写。</blockquote>
+<div class="table-wrapper"><table>
+<tr><th>能力维度</th><th>星级（五星制）</th><th>证据（本文章节 + 原话摘录）</th><th>说明</th></tr>
+<tr><td>概念拆解</td><td>★★★★☆</td><td>四·回合4："一个问题不是简单的对与错 而是合适与不合适"</td><td>能把二元框架拆成情境框架，获对手当场认可</td></tr>
+<tr><td>逻辑推演</td><td>★★★☆☆</td><td>四·回合3："拿着自己的思考过程让他去帮助分析 哪里做的好 哪里有问题"；六·3 立场退守未察觉</td><td>能提出验证式链路，但全程未察觉主语从学生换成老师</td></tr>
+<tr><td>表达输出</td><td>★★★★☆</td><td>三·用户核心论点："不再以最终答案作为标准 而是学习的过程"</td><td>能把整场主张收成一句可复述的话</td></tr>
+<tr><td>动手验证</td><td>未观测</td><td>本方式不涉及动手</td><td>—</td></tr>
+<tr><td>学习韧性</td><td>★★★★☆</td><td>四·回合2-5 连续四轮被拆后均换角度再立论，未沉默未弃权</td><td>被拆四轮仍在找新支点，收尾未要求延长也未回避</td></tr>
+<tr><td>知识迁移</td><td>★★★☆☆</td><td>五·3："AI 时代的学习本来就不是 AI 代替老师 而是帮助老师承担一部分工作"</td><td>能把辩题从"人与 AI"迁到"教学系统分工"，但未给出跨课程的具体实例</td></tr>
+</table></div>
+
+<h2>十一、教师复核</h2>
+<blockquote>复核状态：□ 未复核　□ 已复核通过　□ 已复核调整<br>复核人：__________　日期：__________　批注：</blockquote>
+<p><strong>提示老师</strong>：本栏须人工填写。<strong>未经复核的文档禁止直接计入成绩。</strong></p>
+
+<div class="conclusion">你这场真正打赢的一句，是"合适与不合适"；孔明赢你的那一句，是"换成勤快助教照样成立"——正方要证 AI 不可替代，你证成了"人要用对方法"。</div>
+
+</div>
+
+<script>
+(function () {
+    function generateTOC() {
+        var headings = document.querySelectorAll('h1, h2, h3');
+        if (headings.length < 2) return;
+        headings.forEach(function (h, i) {
+            if (!h.id) h.id = 'heading-' + i + '-' + h.textContent.trim().replace(/\s+/g, '-').slice(0, 30);
+        });
+        var html = '<div class="toc-container"><div class="toc-header"><span class="toc-title">目录</span><button class="toc-toggle">收起</button></div><ul class="toc-list">';
+        headings.forEach(function (h) {
+            var level = parseInt(h.tagName[1], 10);
+            var indent = (level - 1) * 20;
+            html += '<li class="toc-item level-' + level + '" style="margin-left:' + indent + 'px"><a href="#' + h.id + '" class="toc-link">' + h.textContent + '</a></li>';
+        });
+        html += '</ul></div>';
+        var c = document.querySelector('.report-container');
+        if (c && !document.querySelector('.toc-container')) c.insertAdjacentHTML('afterbegin', html);
+    }
+    function initTOC() {
+        var toggle = document.querySelector('.toc-toggle');
+        var list = document.querySelector('.toc-list');
+        if (!toggle || !list) return;
+        toggle.addEventListener('click', function () {
+            var expanded = list.classList.toggle('expanded');
+            toggle.textContent = expanded ? '收起' : '展开';
+        });
+        document.querySelectorAll('.toc-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+                document.querySelectorAll('.toc-link').forEach(function (l) { l.classList.remove('active'); });
+                link.classList.add('active');
+                list.classList.remove('expanded');
+                toggle.textContent = '展开';
+            });
+        });
+        var links = document.querySelectorAll('.toc-link');
+        var targets = [];
+        links.forEach(function (l) { var el = document.getElementById(l.getAttribute('href').slice(1)); if (el) targets.push({ link: l, el: el }); });
+        function onScroll() {
+            var current = null;
+            targets.forEach(function (t) { if (t.el.getBoundingClientRect().top <= 120) current = t.link; });
+            links.forEach(function (l) { l.classList.remove('active'); });
+            if (current) current.classList.add('active');
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    }
+    function markInternalLinks() {
+        document.querySelectorAll('a.internal-link').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                var href = a.getAttribute('href');
+                if (href && href.charAt(0) === '#') {
+                    var el = document.getElementById(href.slice(1));
+                    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); }
+                }
+            });
+        });
+    }
+    generateTOC();
+    initTOC();
+    markInternalLinks();
+})();
+</script>
+</body>
+</html>

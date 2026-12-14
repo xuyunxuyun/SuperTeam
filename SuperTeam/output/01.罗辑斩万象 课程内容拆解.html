@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI扫盲与上手 · 课程拆解成果</title>
+<style>
+:root {
+  --doc-primary: #0f766e;
+  --doc-primary-dark: #0b4f49;
+  --doc-bg: #f6faf9;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  line-height: 1.75;
+  background: var(--doc-bg);
+  color: #1e2f3e;
+  max-width: 820px;
+  margin: 30px auto;
+  padding: 24px 20px;
+}
+.doc-brand-mark {
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: #9aa7b5;
+  text-align: center;
+  margin: 0 auto 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eef1f5;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.version-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  background: #e9f5f2;
+  border-left: 4px solid #0f766e;
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin: 0 0 24px;
+  font-size: 0.85rem;
+  color: #0b5c56;
+}
+.version-banner .vb-item { display: inline-flex; gap: 6px; }
+.version-banner .vb-label { color: #5a8f88; }
+h1 { font-size: 1.9rem; font-weight: 700; border-bottom: 3px solid #0f766e; padding-bottom: 8px; margin-top: 2em; margin-bottom: 0.6em; color: #0b4f49; }
+h2 { font-size: 1.4rem; font-weight: 700; margin-top: 1.6em; margin-bottom: 0.6em; color: #0f766e; }
+h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.2em; margin-bottom: 0.5em; color: #12877c; }
+p { margin-bottom: 1.5em; }
+.table-wrapper { overflow-x: auto; margin: 24px 0; border-radius: 16px; }
+.table-wrapper::after {
+  content: "← 左右滑动查看更多 →";
+  display: block;
+  text-align: center;
+  font-size: 0.7rem;
+  color: #8a9bb0;
+  padding-top: 8px;
+}
+table:not(.version-table) {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 500px;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+}
+th, td { border: 1px solid #cbe0dc; padding: 10px 14px; }
+th { background: #0f766e; color: #ffffff; }
+tr:nth-child(even) { background: #f2f8f6; }
+pre {
+  position: relative;
+  background: #1e1e2e;
+  color: #e2e8f0;
+  padding: 28px 16px 16px;
+  border-radius: 12px;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+}
+pre[data-lang]::before, pre[class*="language-"]::before {
+  content: attr(data-lang, 'CODE');
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #0f766e;
+  color: #fff;
+  font-size: 0.7rem;
+  padding: 3px 10px;
+  border-radius: 0 12px 0 8px;
+  letter-spacing: 0.5px;
+}
+code { background: #e9f5f2; color: #0b5c56; padding: 2px 6px; border-radius: 6px; font-family: 'JetBrains Mono', 'SF Mono', monospace; font-size: 0.9em; }
+pre code { background: transparent; color: inherit; padding: 0; }
+ul, ol { margin: 16px 0; padding-left: 2em; }
+li { margin: 6px 0; }
+ul ul, ol ol { padding-left: 2em; }
+blockquote { border-left: 4px solid #0f766e; background: #eef7f5; padding: 12px 16px; margin: 16px 0; border-radius: 8px; }
+.card, .container { border-radius: 16px; box-shadow: 0 4px 24px rgba(15,118,110,0.08), 0 1px 3px rgba(0,0,0,0.04); }
+.ticket { background: #fff; border: 1px solid #cbe0dc; border-top: 3px solid #0f766e; border-radius: 16px; padding: 16px 20px; margin: 20px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.ticket h3 { margin-top: 0; }
+.ticket .meta-line { font-size: 0.85rem; color: #5a8f88; margin: 4px 0; }
+.ticket .field-label { font-weight: 700; color: #0b5c56; }
+.mermaid-wrap { background: #fff; border-radius: 12px; padding: 16px; margin: 16px 0; overflow-x: auto; border: 1px solid #cbe0dc; }
+pre.mermaid { background: #fff !important; color: #1e2f3e !important; padding: 8px !important; }
+math { font-size: 1.05em; }
+.toc-container { background: #f8fafc; border-radius: 12px; padding: 16px 20px; margin-bottom: 32px; border: 1px solid #e2e8f0; }
+.toc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+.toc-title { font-weight: 700; font-size: 1rem; color: #0b4f49; }
+.toc-toggle { background: none; border: none; color: #0f766e; cursor: pointer; font-size: 0.8rem; font-family: inherit; }
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-item { margin: 8px 0; line-height: 1.4; }
+.toc-link { text-decoration: none; color: #4a5568; font-size: 0.9rem; display: block; padding: 4px 0; transition: color 0.2s; }
+.toc-link:hover { color: #0f766e; text-decoration: underline; }
+.toc-link.active { color: #0f766e; font-weight: 600; border-left: 3px solid #0f766e; padding-left: 8px; }
+.internal-link { color: #0f766e; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+@media (max-width: 768px) {
+  .toc-container { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); }
+  .toc-list { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+  .toc-list.expanded { max-height: 500px; overflow-y: auto; }
+}
+@media (max-width: 480px) {
+  body { margin: 0 auto; padding: 16px; }
+  .card, .container { box-shadow: none; }
+  .version-banner { flex-direction: column; gap: 4px; }
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+function initMermaid(){
+  if (typeof mermaid === 'undefined') return;
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#2563eb',
+      primaryBorderColor: '#1e40af',
+      primaryTextColor: '#ffffff',
+      lineColor: '#3b82f6',
+      secondaryColor: '#f0f7ff',
+      tertiaryColor: '#ffffff'
+    },
+    flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis', padding: 15 },
+    securityLevel: 'loose'
+  });
+  try { mermaid.run(); } catch(e) {}
+}
+</script>
+</head>
+<body>
+<div class="doc-brand-mark">汉末废柴堆 · 文心雕文龙</div>
+
+<div class="version-banner">
+  <span class="vb-item"><span class="vb-label">课程码</span><code>AILITE-2026A</code></span>
+  <span class="vb-item"><span class="vb-label">拆解时间</span><span>2026-12-07</span></span>
+  <span class="vb-item"><span class="vb-label">单元</span><span>10</span></span>
+  <span class="vb-item"><span class="vb-label">方式</span><span>7（全覆盖）</span></span>
+  <span class="vb-item"><span class="vb-label">入场券</span><span>17</span></span>
+  <span class="vb-item"><span class="vb-label">风格</span><span>技术文档风</span></span>
+</div>
+
+<h1>AI 扫盲与上手——大一新生的第一堂人工智能课 · 课程拆解成果</h1>
+
+<div class="toc-container" id="tocRoot">
+  <div class="toc-header"><span class="toc-title">目录</span><button class="toc-toggle" type="button">收起</button></div>
+  <ul class="toc-list" id="tocList"></ul>
+</div>
+
+<h2>一、课程总览</h2>
+<p><strong>课程名</strong>：AI 扫盲与上手——大一新生的第一堂人工智能课</p>
+<p><strong>课程码</strong>：<code>AILITE-2026A</code>（一经生成不再更改）</p>
+<p><strong>拆解时间</strong>：2026-12-07</p>
+<p><strong>适用对象</strong>：大一新生，不限专业</p>
+<p><strong>单元总数</strong>：10 ｜ <strong>方式总数</strong>：7（全覆盖）｜ <strong>入场券总数</strong>：17</p>
+
+<h3>整体学习目标（布鲁姆描述法）</h3>
+<ul>
+  <li>记忆：说出 AI 的三种主要分类及各自特征</li>
+  <li>理解：解释 AI 能做什么、不能做什么，说明"幻觉"产生的原因</li>
+  <li>应用：使用真实 AI 工具完成一次知识理解任务，写出有效提示词</li>
+  <li>分析：对比 AI 辅助学习的正面与负面影响，辨识学术诚信边界</li>
+  <li>评价：就"AI 代写算不算作弊"等议题给出有理由的立场</li>
+  <li>创造：编排一个展现"拥抱 AI 而非抵触"的情景短剧</li>
+</ul>
+
+<h3>教学重难点</h3>
+<p><strong>重点</strong>：分类地图、用 AI 学习的方法、正负影响辨析。<br><strong>难点</strong>：幻觉与验证链（易把"能演示"当"能交付"）、提示词的输入—输出因果、诚信边界判断。</p>
+
+<h3>整体评估证据</h3>
+<p>各单元复盘文档（统一抬头＋六维星级＋教师复核栏）／上手任务产物／辩论复盘／情景剧演出档案。<br><strong>是否含教案提示</strong>：含，详尽版（用户 2026-12-07 指定）。</p>
+
+<div class="table-wrapper">
+<table>
+<thead><tr><th>编号</th><th>单元名</th><th>类型</th><th>难度</th><th>匹配方式</th><th>券数</th></tr></thead>
+<tbody>
+<tr><td>U01</td><td>AI 是什么</td><td>概念型</td><td>入门</td><td>酥皮格拉底</td><td>1</td></tr>
+<tr><td>U02</td><td>分类地图</td><td>概念型</td><td>入门</td><td>费曼听不懂／酥皮格拉底</td><td>2</td></tr>
+<tr><td>U03</td><td>现状与边界</td><td>案例人物型</td><td>进阶</td><td>游戏不能停／费曼听不懂</td><td>2</td></tr>
+<tr><td>U04</td><td>幻觉与验证</td><td>逻辑链型</td><td>进阶</td><td>天黑请推理／酥皮格拉底</td><td>2</td></tr>
+<tr><td>U05</td><td>提示词怎么起作用</td><td>逻辑链型</td><td>进阶</td><td>天黑请推理／鲁班不一般</td><td>2</td></tr>
+<tr><td>U06</td><td>上手用 AI 学知识</td><td>实操验证型</td><td>入门</td><td>鲁班不一般／费曼听不懂</td><td>2</td></tr>
+<tr><td>U07</td><td>AI 的利与弊</td><td>逻辑链型</td><td>进阶</td><td>动口不动手</td><td>1</td></tr>
+<tr><td>U08</td><td>红线与依赖</td><td>概念型</td><td>进阶</td><td>动口不动手／酥皮格拉底</td><td>2</td></tr>
+<tr><td>U09</td><td>两个反转故事</td><td>案例人物型</td><td>入门</td><td>游戏不能停</td><td>1</td></tr>
+<tr><td>U10</td><td>拥抱而非抵触</td><td>哲理收尾型</td><td>入门</td><td>包袱请就位／动口不动手</td><td>2</td></tr>
+</tbody>
+</table>
+</div>
+
+<blockquote>课拆完了。往下走，挑一条路，或者按单元自己组。<br>你发现了吗？学习和拯救世界一样——都是先假设，再推演，然后验证。<br>这是计划的一部分。</blockquote>
+
+<h2>二、入场券正文（17 张）</h2>
+
+<div class="ticket">
+<h3>券 01 ｜ U01 · 第 1 份 / 共 1 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U01 · AI 是什么：从"工具"到"协作伙伴" · 概念型</p>
+<p class="meta-line"><span class="field-label">难度</span>：入门（概念直观，无前置知识）</p>
+<p class="meta-line"><span class="field-label">方式</span>：启发式提问 → 交给 酥皮格拉底</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生用自己的话说出 AI 与普通工具的区别，并举一个亲身例子</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能区分"工具"与"协作伙伴"两种隐喻，用自己的话定义 AI</li><li>达标判据：说出至少 2 点区别，并给出 1 个亲身例子</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>概念清单<br>1. AI（人工智能）：能执行通常需要人类智能的任务的系统。例子：手机相册自动按"猫"把照片归类。边界：它不会"想要"东西，没有自我意识。<br>2. 工具：人完全掌控每一步的器具。例子：锤子，你怎么敲它就怎么动。边界：工具不改变你做事的方法。<br>3. 协作伙伴：能接住你的意图、给出你没想到的东西的对象。例子：你问"这段话哪里不清楚"，它指出你没注意的歧义。边界：伙伴不等于权威，它可能错。</li>
+<li>易混易错<br>1. 错把 AI 当"更聪明的搜索引擎"——错在只用它查事实、不做对话与推理；原因是把"能回答"等同于"只是在检索"。<br>2. 错把 AI 当"人"——错在认为它有意图和责任感；原因是它说话像人，容易触发拟人化。</li>
+<li>提问切入点<br>1. "你上次用手机里哪个功能，是它替你做了判断、而不是你一步步操作的？"→ 逼出：从经历里识别 AI 的自主判断成分 → 下一问："如果自己做这件事，要花多久？"<br>2. "锤子和 AI 都帮你干活，哪一个是你决定每一步？"→ 逼出：工具与伙伴的核心区别 → 下一问："如果它给你的答案你从没想过，那是谁在做决定？"<br>3. "AI 说'我觉得你这段不清楚'，它真的在'觉得'吗？"→ 逼出：拟人化边界 → 下一问："那它其实是在做什么？"<br>4. "如果 AI 会犯错，你还会叫它伙伴吗？"→ 逼出：伙伴≠权威 → 下一问："什么情况下你会不听它的？"</li>
+<li>达标判据：能独立说出 2 点区别＋1 个例子，且不把 AI 称作"有意识的人"</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 4/4 已填；数量下限全部达标（易混易错 2 条、提问切入点 4 条）。</p>
+</div>
+
+<div class="ticket">
+<h3>券 02 ｜ U02 · 第 1 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U02 · AI 的分类地图 · 概念型</p>
+<p class="meta-line"><span class="field-label">难度</span>：入门（名词识别与归类，记忆为主）</p>
+<p class="meta-line"><span class="field-label">方式</span>：讲解输出 → 交给 费曼听不懂</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生把三种 AI 类型讲给外行听，讲清楚"怎么分"</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能用自己的话讲解生成式／分析式／助手型 AI 的区别，并各举一例</li><li>达标判据：外行听众能复述分类依据，不靠术语</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>讲解主题：AI 的三种分类——生成式、分析式、助手型，以及"为什么这么分"</li>
+<li>学习目标：讲完能让完全没基础的人说出三类各是什么、用在什么场景</li>
+<li>必须讲清的点<br>1. 生成式：产出新内容（文字／图／代码）；标准＝能举一个自己用过的生成例子<br>2. 分析式：从已有数据里找规律、做判断；标准＝能说清它"不产出新东西，只给结论"<br>3. 助手型：嵌在流程里替你执行动作；标准＝能指认手机里一个助手型功能<br>4. 分类依据：按"主要做什么"分，不是按公司或名字分；标准＝能解释为什么某产品跨界时分类会变</li>
+<li>常见误解<br>1. "分类是按品牌分的"——因为产品常同时具备多种能力，学生用熟悉的公司名代替功能判断<br>2. "生成式一定比分析式高级"——把新奇感当成能力层级，忽略任务适配</li>
+<li>听众画像：大一新生，零基础，最可能问"ChatGPT 算哪一类""我手机里的算吗"</li>
+<li>讲通判据：听众能独立把 3 个陌生产品归到正确类别并说出理由</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 6/6 已填；数量下限全部达标。</p>
+</div>
+
+<div class="ticket">
+<h3>券 03 ｜ U02 · 第 2 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U02 · AI 的分类地图 · 概念型</p>
+<p class="meta-line"><span class="field-label">难度</span>：入门</p>
+<p class="meta-line"><span class="field-label">方式</span>：启发式提问 → 交给 酥皮格拉底</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生自己推出"为什么按功能分、不按名字分"</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能解释分类依据，并对跨界产品做出合理归类</li><li>达标判据：面对一个陌生 AI 产品，能说出它属于哪类、依据是什么</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>概念清单<br>1. 生成式：以产出新内容为主。例子：让 AI 写一段开场白。边界：同一个产品也能做分析，分类看"此刻主要在干什么"。<br>2. 分析式：以找规律、做判断为主。例子：电商根据购买记录推荐商品。边界：它不生成新内容，只给结论。<br>3. 助手型：嵌入流程执行动作。例子：语音助手帮你设闹钟。边界：它常常不直接回答你，而是替你做事。</li>
+<li>易混易错<br>1. 错把"能聊天"当生成式的全部——错在忽略它也能分析；原因是用界面形态代替功能判断。<br>2. 错把分类当永久标签——错在一个产品跨界时分类会变；原因是把产品名当成类别。</li>
+<li>提问切入点<br>1. "如果同一个 AI 既能写文章又能统计数据，你怎么给它分类？"→ 逼出：分类依据是按当下功能 → 下一问："那按公司名分，会出什么问题？"<br>2. "你手机里哪个 AI 是'替你做事'而不是'回答你'的？"→ 逼出：助手型识别 → 下一问："它做事时你在旁边看着吗？"<br>3. "推荐商品算'生成新内容'吗？"→ 逼出：分析式与生成式的边界 → 下一问："如果它连推荐语一起写了呢？"</li>
+<li>达标判据：能对 1 个陌生产品归类并说出依据，不出现"因为它叫 XX"</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 4/4 已填；数量下限全部达标。</p>
+</div>
+
+<div class="ticket">
+<h3>券 04 ｜ U03 · 第 1 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U03 · 现在能做什么、不能做什么 · 案例人物型</p>
+<p class="meta-line"><span class="field-label">难度</span>：进阶（需在案例中辨析边界，易把"能演示"当"能交付"）</p>
+<p class="meta-line"><span class="field-label">方式</span>：沉浸体验 → 交给 游戏不能停</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生在剧情判断中分清 AI 的"能演示"与"能交付"</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：面对具体场景能判断 AI 能否独立完成任务，并说出缺口在哪</li><li>达标判据：通关时至少正确判断 3 个场景边界</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>知识点（逐个列）：① 生成内容≠内容正确 ② 演示成功≠稳定可用 ③ AI 无责任主体 ④ 需要人做最终核验</li>
+<li>学科与层次：人工智能通识／大学一年级</li>
+<li>剧情框架<br>背景：你是一家校园公众号的新编辑，主编把三篇稿子交给你，说"用 AI 快点搞定"。你有一下午时间。<br>角色：你（新编辑，想快点交差）；主编（只看结果，会追问"这数据哪来的"）；AI 助手（很会说话，但从不承认自己不确定）<br>核心矛盾：AI 给出的东西看着都对，但你不知道哪一句需要核验</li>
+<li>关卡<br>1. 场景：AI 一口气写了 2000 字活动报道，还附了 5 个数据 → 判断：哪个数据必须查证 → 对应知识点① → 走错：直接发布，被主编发现数据编造，本关重来<br>2. 场景：AI 说"这个功能我做过，没问题" → 判断：演示和交付差在哪 → 对应知识点② → 走错：当作承诺，上线后失败<br>3. 场景：出错后主编问"谁负责" → 判断：责任主体是谁 → 对应知识点③ → 走错：回答"AI 负责"，触发结局分支<br>4. 场景：你准备交稿 → 判断：必须做哪一步核验 → 对应知识点④ → 走错：跳过核验，无法通关</li>
+<li>通关判据：四关全部做出正确边界判断，并说出"人做最终核验"的理由</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 5/5 已填；数量下限全部达标（4 关，要求 2-4）。</p>
+</div>
+
+<div class="ticket">
+<h3>券 05 ｜ U03 · 第 2 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U03 · 现在能做什么、不能做什么 · 案例人物型</p>
+<p class="meta-line"><span class="field-label">难度</span>：进阶</p>
+<p class="meta-line"><span class="field-label">方式</span>：讲解输出 → 交给 费曼听不懂</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生讲清一个 AI 案例里"能做的部分"和"必须人补的部分"</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能用"能演示≠能交付"的框架拆解任意 AI 案例</li><li>达标判据：听众能复述这条区分，并能自己举一个例子</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>讲解主题：一个 AI 案例的能力边界——它做成了什么，还有什么没做</li>
+<li>学习目标：让听众学会问"这是演示还是交付""谁做最终核验"</li>
+<li>必须讲清的点<br>1. 案例的产出是什么；标准＝说清它产出了可见结果<br>2. 缺口是什么；标准＝至少指出一个"看着对但没验证"的点<br>3. "能演示"与"能交付"的区别；标准＝能说出稳定性、责任、核验三要素<br>4. 人补位的那一步；标准＝指名具体动作（查证／改错／签字）</li>
+<li>常见误解<br>1. "AI 做出来就是对的"——因为产出看起来完整，学生把完整当成正确<br>2. "AI 说没问题就没问题"——把流畅表达当成可靠承诺</li>
+<li>听众画像：大一新生，容易被炫酷演示说服，最可能问"那我怎么知道它错了"</li>
+<li>讲通判据：听众能对一个新案例自行指出能力边界与补位动作</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 6/6 已填；数量下限全部达标。</p>
+</div>
+
+<div class="ticket">
+<h3>券 06 ｜ U04 · 第 1 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U04 · 幻觉与验证 · 逻辑链型</p>
+<p class="meta-line"><span class="field-label">难度</span>：进阶（概率性输出与验证链，易错点集中）</p>
+<p class="meta-line"><span class="field-label">方式</span>：逻辑推演 → 交给 天黑请推理</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生自己推出"为什么流畅的输出也可能是错的"</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能推导出幻觉产生的机制，并给出一条验证链</li><li>达标判据：独立走完推导骨架，不靠提示</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>命题原文：<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtext>输出可信</mtext><mo>&#8658;</mo><mtext>存在独立信源</mtext><mo>&#8743;</mo><mtext>完成交叉验证</mtext></math></li>
+<li>已知条件<br>1. AI 的输出基于概率预测下一个最可能的字，不基于事实核查<br>2. 表达流畅度与事实正确度是两件事<br>3. 独立信源指不依赖该 AI 本身的证据<br>4. 同一个问题换个问法，AI 可能给出不同答案</li>
+<li>可用定理清单<br>1. 概率生成原理：输出＝基于上下文的高概率序列，不等于事实陈述<br>2. 独立性原则：验证证据必须独立于被验证对象<br>3. 交叉验证原则：两个及以上独立信源一致，可信度才上升</li>
+<li>目标结论：推到"可信输出必须经过独立信源＋交叉验证"为止</li>
+<li>推导骨架<br>1. 从"概率生成"到"流畅不等于正确"——用概率生成原理<br>2. 从"流畅不等于正确"到"必须外部核验"——用独立性原则<br>3. 从"单一信源不足"到"需两个以上独立信源"——用交叉验证原则<br>4. 从"验证链成立"到"结论"——说明哪些输出可以不核验（如纯创意写作）</li>
+<li>易错点<br>1. 错在第一步：把"读起来对"当成"事实对"；原因是把语言流畅与真实混淆<br>2. 错在第三步：用同一个 AI 再问一遍当验证；原因是信源不独立<br>3. 错在结论：把所有输出都当需核验；原因是没区分事实性任务与创意性任务</li>
+<li>难度：进阶（决定天黑最多带 3 步）</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 7/7 已填；数量下限全部达标（推导骨架 4 步，要求 3-6）。</p>
+</div>
+
+<div class="ticket">
+<h3>券 07 ｜ U04 · 第 2 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U04 · 幻觉与验证 · 逻辑链型</p>
+<p class="meta-line"><span class="field-label">难度</span>：进阶</p>
+<p class="meta-line"><span class="field-label">方式</span>：启发式提问 → 交给 酥皮格拉底</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生自己列出"什么时候必须查证"的判断清单</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能区分哪些输出必须核验、哪些无需，并说出理由</li><li>达标判据：给出至少 3 条可执行的判断规则</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>概念清单<br>1. 幻觉：AI 生成了看似合理但不真实的内容。例子：编造不存在的论文标题。边界：不是"故意撒谎"，它没有意图。<br>2. 独立信源：不依赖该 AI 本身的证据。例子：教材、官方网页。边界：同一个 AI 换个说法再答不算。<br>3. 交叉验证：两个以上独立信源一致。例子：教材和教师说法一致。边界：一致不等于绝对正确，只是可信度上升。</li>
+<li>易混易错<br>1. 错把"幻觉"当"AI 骗人"——错在赋予意图；原因是把拟人化表达当真。<br>2. 错把"换个问法问同一个 AI"当验证——错在信源不独立；原因是没意识到底层模型相同。</li>
+<li>提问切入点<br>1. "AI 给了你一个书名，你怎么确认它真的存在？"→ 逼出：独立信源概念 → 下一问："再问它一遍算不算确认？"<br>2. "哪类任务错了也无所谓？"→ 逼出：事实性／创意性区分 → 下一问："那写生日祝福需要查证吗？"<br>3. "两个网站都说同一件事，就一定是真的吗？"→ 逼出：交叉验证的边界 → 下一问："如果这两个网站抄的是同一个来源呢？"</li>
+<li>达标判据：能列出 3 条判断规则，且至少 1 条涉及信源独立性</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 4/4 已填；数量下限全部达标。</p>
+</div>
+
+<div class="ticket">
+<h3>券 08 ｜ U05 · 第 1 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U05 · 提示词怎么起作用 · 逻辑链型</p>
+<p class="meta-line"><span class="field-label">难度</span>：进阶（输入—输出因果，靠对比实验才看得见）</p>
+<p class="meta-line"><span class="field-label">方式</span>：逻辑推演 → 交给 天黑请推理</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生自己推出"提示词三要素如何改变输出"</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能推导出任务明确度、上下文、约束各自影响输出的机制</li><li>达标判据：独立走完推导骨架，并能预测一个改动带来的输出变化</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>命题原文：<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtext>输出质量</mtext><mo>=</mo><mi>f</mi><mo>(</mo><mtext>任务明确度</mtext><mo>,</mo><mtext>上下文</mtext><mo>,</mo><mtext>约束</mtext><mo>)</mo></math></li>
+<li>已知条件<br>1. 同一模型、同一问题，提示词不同则输出不同<br>2. 任务明确度指"要它做什么"说得多清楚<br>3. 上下文指给它的背景信息<br>4. 约束指格式、长度、口吻、禁止事项<br>5. 三个要素可以独立变化</li>
+<li>可用定理清单<br>1. 明确性原理：任务越具体，输出偏离越小<br>2. 上下文供给原理：缺背景时模型会用高概率猜测填充<br>3. 约束收敛原理：明确约束会缩小输出空间</li>
+<li>目标结论：推到"改一个要素就能预测输出往哪变"为止</li>
+<li>推导骨架<br>1. 从"任务模糊"到"模型自行补猜测"——用明确性原理与上下文供给原理<br>2. 从"补猜测"到"输出跑偏"——说明猜测不等于你的意图<br>3. 从"加约束"到"输出收敛"——用约束收敛原理<br>4. 从"三要素"到"可预测改动"——举例说明只改一个要素时的变化方向</li>
+<li>易错点<br>1. 错在第一步：以为模型"懂你没说出口的意思"；原因是把对话默契当成事实<br>2. 错在第三步：一次改三个要素，无法判断哪个起作用；原因是没控制变量<br>3. 错在结论：认为提示词越长越好；原因是把长度当明确度</li>
+<li>难度：进阶（决定天黑最多带 3 步）</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 7/7 已填；数量下限全部达标（推导骨架 4 步）。</p>
+</div>
+
+<div class="ticket">
+<h3>券 09 ｜ U05 · 第 2 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U05 · 提示词怎么起作用 · 逻辑链型</p>
+<p class="meta-line"><span class="field-label">难度</span>：进阶</p>
+<p class="meta-line"><span class="field-label">方式</span>：实操验证 → 交给 鲁班不一般</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生用真实工具做一次控制变量对比，亲眼看见提示词的作用</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能通过对比实验验证"任务明确度"与"约束"对输出的影响</li><li>达标判据：产出一份包含 3 组对比的截图记录，并写出结论</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>任务名：提示词控制变量对比实验</li>
+<li>目标产物：一份文档，含 3 组提示词原文、3 组输出截图、每组一句结论</li>
+<li>环境要求：Windows／macOS 任意；浏览器；可访问的 AI 对话工具</li>
+<li>工具清单：任意主流 AI 对话工具（免费版即可）；截图工具（系统自带）</li>
+<li>验收判据<br>1. 三组实验每组只改一个要素，其他保持不变——对照提示词原文可验证<br>2. 每组结论写明"改了什么、输出往哪变"，能指出具体差异</li>
+<li>风险提示：不要把个人身份信息、未公开作业内容贴进工具；实验前确认工具的数据政策</li>
+<li>探索方向（选填）：试试只加一句"用大一新生能懂的话讲"，看输出怎么变。</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 6/6 已填；数量下限全部达标（验收判据 2 条）。</p>
+</div>
+
+<div class="ticket">
+<h3>券 10 ｜ U06 · 第 1 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U06 · 上手用 AI 学知识 · 实操验证型</p>
+<p class="meta-line"><span class="field-label">难度</span>：入门（单步上手任务，普通工具即可）</p>
+<p class="meta-line"><span class="field-label">方式</span>：实操验证 → 交给 鲁班不一般</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生用 AI 搞懂一个自己原本不懂的知识点，并留下过程记录</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：完成一次"提问—追问—验证"的完整学习动作</li><li>达标判据：能指出自己哪一步原来不懂、现在懂了，并给出验证依据</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>任务名：用 AI 搞懂一个不懂的知识点</li>
+<li>目标产物：一份《提问记录》，含原始问题、至少 2 次追问、最终自己的话复述、验证来源</li>
+<li>环境要求：Windows／macOS 任意；浏览器</li>
+<li>工具清单：任意主流 AI 对话工具（免费版即可）</li>
+<li>验收判据<br>1. 记录里有至少 2 次追问，且第二次追问针对第一次回答里的不清楚处<br>2. 最终复述是学生自己的话，不是复制 AI 原文；能说出验证来源</li>
+<li>风险提示：不要直接提交 AI 原文当自己的作业；涉及事实的结论必须查证</li>
+<li>探索方向（选填）：先问一个你一直不好意思问老师的问题。</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 6/6 已填；数量下限全部达标。</p>
+</div>
+
+<div class="ticket">
+<h3>券 11 ｜ U06 · 第 2 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U06 · 上手用 AI 学知识 · 实操验证型</p>
+<p class="meta-line"><span class="field-label">难度</span>：入门</p>
+<p class="meta-line"><span class="field-label">方式</span>：讲解输出 → 交给 费曼听不懂</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生把刚才用 AI 学懂的东西讲给同学听，接受追问</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：确认真懂而非"看着会了"，能经住外行追问</li><li>达标判据：面对至少 2 轮追问仍能讲清，不卡在定义上</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>讲解主题：把用 AI 学到的那个知识点讲给完全没听过的人</li>
+<li>学习目标：讲完让听众能用自己的话复述该知识点</li>
+<li>必须讲清的点<br>1. 它是什么——标准＝不用术语说出定义<br>2. 为什么是这样——标准＝能说出一个原因或机制<br>3. 一个例子——标准＝例子来自自己生活，不是 AI 给的现成例子<br>4. 它容易和什么搞混——标准＝能指出一个边界</li>
+<li>常见误解<br>1. "能复述 AI 的回答就是懂了"——因为照着念很顺，学生误以为掌握<br>2. "讲不清是听众笨"——把表达失败归咎于对方，而非自己没真懂</li>
+<li>听众画像：同班同学，水平相当，最可能追问"那你举个例子""这跟 XX 有什么区别"</li>
+<li>讲通判据：听众能复述，且学生能答出至少 2 个追问</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 6/6 已填；数量下限全部达标。</p>
+</div>
+
+<div class="ticket">
+<h3>券 12 ｜ U07 · 第 1 份 / 共 1 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U07 · AI 的利与弊 · 逻辑链型</p>
+<p class="meta-line"><span class="field-label">难度</span>：进阶（需切换立场双向论证，无标准答案）</p>
+<p class="meta-line"><span class="field-label">方式</span>：辩论式学习 → 交给 动口不动手</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生就"AI 让大一学生学得更好还是更差"完成 1v1 辩论</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能从正反两侧各立论，并识别对方论点站不站得住</li><li>达标判据：复盘里逐条记下"哪条论点站住、被哪句驳倒"</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>辩题<br>1. "AI 让大一学生学得更好"——可辩理由：正方有提效、个性化、降低提问门槛的理据；反方有依赖、表面理解、诚信风险的理据。<br>2. "大学应该允许在作业中使用 AI"——可辩理由：正方强调工具素养与真实工作场景；反方强调评估失真与能力空心化。</li>
+<li>正反方立场<br>正方：AI 是学习加速器，用得好能扩大理解深度<br>反方：AI 是理解替代品，用多了会削弱独立思考</li>
+<li>争议焦点<br>1. 争"效率是否等于理解"——卡在：快速拿到答案能不能算学会<br>2. 争"依赖的边界在哪"——卡在：用 AI 检查算不算依赖<br>3. 争"评估怎么改"——卡在：如果作业禁止 AI，考的到底是什么</li>
+<li>双方论据素材<br>正方：① 用 AI 追问能补上不敢问老师的缺口 ② 同一知识点可要求多种讲法，适配不同理解方式 ③ 真实职场已普遍使用，早用早适应<br>反方：① 直接生成答案会跳过理解过程 ② 幻觉会植入错误认知且不易察觉 ③ 学术诚信边界模糊，易滑向代写</li>
+<li>难度：进阶（正反都有充分理据，适合有思辨基础的一年级）</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 5/5 已填；数量下限全部达标（争议焦点 3 条、双方论据各 3 条）。</p>
+</div>
+
+<div class="ticket">
+<h3>券 13 ｜ U08 · 第 1 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U08 · 红线与依赖 · 概念型</p>
+<p class="meta-line"><span class="field-label">难度</span>：进阶（规则与场景判断，边界模糊处易踩线）</p>
+<p class="meta-line"><span class="field-label">方式</span>：辩论式学习 → 交给 动口不动手</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生就"AI 代写算不算作弊"辩论，逼出可执行的边界</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能在具体场景里判断哪些用法越线，并说明理由</li><li>达标判据：复盘里列出至少 3 条自己认可的行为边界</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>辩题<br>1. "用 AI 润色自己的作业算作弊"——可辩理由：正方认为提交物非本人产出；反方认为润色等同查字典、语法检查。<br>2. "用 AI 生成代码再自己改，算掌握了吗"——可辩理由：正方认为改动即理解；反方认为不知道原理就不算。</li>
+<li>正反方立场<br>正方（算越线）：凡非本人独立完成的实质内容都属代写<br>反方（不算越线）：工具辅助与代写有清晰界限，关键在是否理解</li>
+<li>争议焦点<br>1. 争"润色"的边界——卡在：改几个词算润色，改多少算重写<br>2. 争"理解"怎么证明——卡在：能讲清就算懂，还是必须不看提示重写<br>3. 争"规则该由谁定"——卡在：老师单方规定 vs 师生共识</li>
+<li>双方论据素材<br>正方：① 课程评估的是个人能力，外包即失真 ② 学生难以判断 AI 内容对错，等于提交未知风险 ③ 一旦默许，边界会不断后退<br>反方：① 禁止 AI 等于禁止现实工具 ② 润色与代写之间有可操作区分（保留原意／保留本人思路） ③ 应教怎么用而非堵</li>
+<li>难度：进阶（涉及价值判断，需保留双方合理性）</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 5/5 已填；数量下限全部达标。</p>
+</div>
+
+<div class="ticket">
+<h3>券 14 ｜ U08 · 第 2 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U08 · 红线与依赖 · 概念型</p>
+<p class="meta-line"><span class="field-label">难度</span>：进阶</p>
+<p class="meta-line"><span class="field-label">方式</span>：启发式提问 → 交给 酥皮格拉底</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生自己划出"可用／需声明／禁止"三类行为的边界</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能把模糊的"能不能用"转成可判断的三类清单</li><li>达标判据：给出 3 类各至少 2 个具体行为例子</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>概念清单<br>1. 学术诚信：提交你本人完成、可说明来源的成果。例子：引用资料注明出处。边界：不等于"完全不用工具"。<br>2. 过度依赖：本该自己完成的理解过程交给 AI。例子：不看原文就交 AI 摘要。边界：用 AI 检查错误不算依赖。<br>3. 需声明：用了工具但不是本人独立完成的辅助。例子：AI 帮你搭了框架。边界：是否需要声明取决于课程规则。</li>
+<li>易混易错<br>1. 错把"用了 AI"等于"作弊"——错在用工具事实代替行为判断；原因是规则没细分。<br>2. 错把"AI 说没问题"当"符合规则"——错在让工具自我裁定；原因是 AI 不了解课程规则。</li>
+<li>提问切入点<br>1. "让 AI 改错别字和让它重写整段，差在哪？"→ 逼出：辅助与代写的边界 → 下一问："那改一半呢？"<br>2. "如果你讲不清 AI 写的东西，能交吗？"→ 逼出：理解的证明责任 → 下一问："讲得清就一定合规吗？"<br>3. "课程没说能不能用，你怎么办？"→ 逼出：需声明类的处理方式 → 下一问："问谁最靠谱？"</li>
+<li>达标判据：能列出三类各 2 个例子，且"需声明"类含一个具体求证实操</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 4/4 已填；数量下限全部达标。</p>
+</div>
+
+<div class="ticket">
+<h3>券 15 ｜ U09 · 第 1 份 / 共 1 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U09 · 两个反转故事 · 案例人物型</p>
+<p class="meta-line"><span class="field-label">难度</span>：入门（以故事理解为主，不设技术门槛）</p>
+<p class="meta-line"><span class="field-label">方式</span>：沉浸体验 → 交给 游戏不能停</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生走进两个反转案例，亲手做出"用／不用 AI"的两次关键选择</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：从故事里体会"AI 用错比不用更糟、用对能省一半力"</li><li>达标判据：通关后能说出两次选择各自改变了什么</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>知识点（逐个列）：① 用 AI 前先判断任务适不适合 ② 关键输出必须核验 ③ 人的判断是最后一道关</li>
+<li>学科与层次：人工智能通识／大学一年级</li>
+<li>剧情框架<br>背景：期末周，你同时要交一份读书报告和一份课堂展示。两件事都 deadline 在明天早上。<br>角色：你（时间不够的学生）；室友（上次用 AI 交作业被退回）；AI 助手（对任何请求都说"没问题"）<br>核心矛盾：两件事看起来都能让 AI 代劳，但一件可以、一件会出事</li>
+<li>关卡<br>1. 场景：读书报告要交，AI 提出"我替你写" → 判断：这次能不能让它写 → 对应知识点① → 走错：直接交付，被老师要求面谈<br>2. 场景：课堂展示需要配图，AI 生成 3 张 → 判断：用之前要做什么 → 对应知识点② → 走错：直接插入，其中一张含错误文字<br>3. 场景：室友说"反正没人查" → 判断：最后一道关是谁 → 对应知识点③ → 走错：跟随室友，进入"被退回"结局</li>
+<li>通关判据：三次判断做出正确选择，并说出一条自己以后会遵守的原则</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 5/5 已填；数量下限全部达标（3 关，要求 2-4）。</p>
+</div>
+
+<div class="ticket">
+<h3>券 16 ｜ U10 · 第 1 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U10 · 拥抱而非抵触 · 哲理收尾型</p>
+<p class="meta-line"><span class="field-label">难度</span>：入门（价值观收尾，重在体验不在记忆）</p>
+<p class="meta-line"><span class="field-label">方式</span>：情景喜剧 → 交给 包袱请就位</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生把"从抵触到拥抱"的心态转变排成一出戏</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：用表演表达"怕被取代"到"把它当学习搭子"的转变</li><li>达标判据：关掉声音看画面，能看出这个转变发生了</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>知识点（逐个列，并注明怎么长在剧情里）<br>1. 怕被取代 → 长在主角第一幕反复藏起手机的动作里<br>2. 发现 AI 不会评判人 → 长在主角第一次敢问"笨问题"的那场戏<br>3. 把它当搭子 → 长在结尾主角主动拉 AI 一起准备展示</li>
+<li>主题内核：AI 不评判你，你可以放心地不懂、放心地问</li>
+<li>角色表<br>1. 主角（学生，嘴上说"我才不用"，手却一直偷偷试）：功能＝承载抵触到接纳的转变；绑定知识点 1、3<br>2. 室友（已经用得很顺，爱炫耀）：功能＝提供对照与笑点；绑定知识点 2<br>3. AI 助手（永远礼貌、从不嫌问题简单）：功能＝用"不评判"制造反差；绑定知识点 2、3</li>
+<li>场景：宿舍书桌前，期末周的深夜</li>
+<li>必现节点<br>1. 第一幕：主角把手机反扣，嘴硬说自己不需要 → 对应知识点 1<br>2. 第二幕：主角憋了很久，小声问了一个一直不好意思问的问题 → 对应知识点 2<br>3. 第三幕：主角主动对 AI 说"帮我一起准备展示"，室友在旁边愣住 → 对应知识点 3</li>
+<li>包袱位置：第二幕，主角问完立刻补一句"你别告诉别人"，AI 认真回答"我不会告诉任何人"——反差型包袱</li>
+<li>金句方向：给 1-2 条方向，不写原句——方向一"它不会因为你不懂而笑你"；方向二"你问不出来，是因为没人让你问过"</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 7/7 已填；数量下限全部达标（角色 3 个、必现节点 3 个）。</p>
+</div>
+
+<div class="ticket">
+<h3>券 17 ｜ U10 · 第 2 份 / 共 2 份</h3>
+<p class="meta-line"><span class="field-label">单元</span>：AILITE-2026A-U10 · 拥抱而非抵触 · 哲理收尾型</p>
+<p class="meta-line"><span class="field-label">难度</span>：入门</p>
+<p class="meta-line"><span class="field-label">方式</span>：辩论式学习 → 交给 动口不动手</p>
+<p class="meta-line"><span class="field-label">任务</span>：学生就"该不该鼓励大一新生用 AI"辩论，把收尾态度辩实</p>
+<p><strong>要学成什么样</strong></p>
+<ul><li>学习目标：能给出有条件的立场，而非口号式"拥抱"</li><li>达标判据：复盘里立场含至少 2 个条件限定</li></ul>
+<p><strong>入场券正文</strong></p>
+<ul>
+<li>辩题<br>1. "大学应该鼓励大一新生用 AI"——可辩理由：正方认为降低求助门槛、培养工具素养；反方认为过早依赖会阻碍基础能力形成。</li>
+<li>正反方立场<br>正方：鼓励，但要教方法<br>反方：先立基础，再谈使用</li>
+<li>争议焦点<br>1. 争"先后"——卡在：先学会再禁止，还是边用边学<br>2. 争"公平"——卡在：会用的人是否获得不正当优势<br>3. 争"目的"——卡在：大学培养的是能力还是产出</li>
+<li>双方论据素材<br>正方：① 求助门槛降低，学生敢问"笨问题" ② 真实工作场景已普及 ③ 学会核验比禁止使用更实际<br>反方：① 基础概念没建立时容易全盘接受 ② 会放大既有信息差 ③ 评估方式没改之前，鼓励等于放任</li>
+<li>难度：入门（议题贴近经验，容易开口）</li>
+</ul>
+<p><strong>下游怎么用</strong>：拿这张券即可开工，无需再问。<br><strong>信息充足自检</strong>：必填字段 5/5 已填；数量下限全部达标（争议焦点 3 条、双方论据各 3 条）。</p>
+</div>
+
+<h2>三、学习路线正文</h2>
+
+<h3>路线一 · 正序建构路</h3>
+<p><strong>思路</strong>：按认知顺序从"是什么"走到"怎么相处"，一步一层，最稳。</p>
+<div class="mermaid-wrap"><pre class="mermaid">
+graph TD
+    U01[U01 AI是什么]
+    U02[U02 分类地图]
+    U03[U03 现状与边界]
+    U04[U04 幻觉与验证]
+    U05[U05 提示词怎么起作用]
+    U06[U06 上手用AI学知识]
+    U07[U07 AI的利与弊]
+    U08[U08 红线与依赖]
+    U09[U09 两个反转故事]
+    U10[U10 拥抱而非抵触]
+    U01 --> U02
+    U02 --> U03
+    U03 --> U04
+    U04 --> U05
+    U05 --> U06
+    U06 --> U07
+    U07 --> U08
+    U08 --> U09
+    U09 --> U10
+</pre></div>
+<p><strong>逐节点说明</strong></p>
+<ol>
+<li>U01 AI 是什么 → 酥皮格拉底</li>
+<li>U02 分类地图 → 费曼听不懂／酥皮格拉底</li>
+<li>U03 现状与边界 → 游戏不能停／费曼听不懂</li>
+<li>U04 幻觉与验证 → 天黑请推理／酥皮格拉底</li>
+<li>U05 提示词怎么起作用 → 天黑请推理／鲁班不一般</li>
+<li>U06 上手用 AI 学知识 → 鲁班不一般／费曼听不懂</li>
+<li>U07 AI 的利与弊 → 动口不动手</li>
+<li>U08 红线与依赖 → 动口不动手／酥皮格拉底</li>
+<li>U09 两个反转故事 → 游戏不能停</li>
+<li>U10 拥抱而非抵触 → 包袱请就位／动口不动手</li>
+</ol>
+<p><strong>适合谁</strong>：想要一条稳妥默认路的新生。<strong>全程覆盖 10 / 10 个单元。</strong></p>
+
+<h3>路线二 · 冲击先行路</h3>
+<p><strong>思路</strong>：先用故事把人拽进来，再回头补原理，最后落方法。</p>
+<div class="mermaid-wrap"><pre class="mermaid">
+graph TD
+    U09[U09 两个反转故事]
+    U03[U03 现状与边界]
+    U07[U07 AI的利与弊]
+    U01[U01 AI是什么]
+    U02[U02 分类地图]
+    U04[U04 幻觉与验证]
+    U05[U05 提示词怎么起作用]
+    U06[U06 上手用AI学知识]
+    U08[U08 红线与依赖]
+    U10[U10 拥抱而非抵触]
+    U09 --> U03
+    U03 --> U07
+    U07 --> U01
+    U01 --> U02
+    U02 --> U04
+    U04 --> U05
+    U05 --> U06
+    U06 --> U08
+    U08 --> U10
+</pre></div>
+<p><strong>逐节点说明</strong></p>
+<ol>
+<li>U09 两个反转故事 → 游戏不能停</li>
+<li>U03 现状与边界 → 游戏不能停／费曼听不懂</li>
+<li>U07 AI 的利与弊 → 动口不动手</li>
+<li>U01 AI 是什么 → 酥皮格拉底</li>
+<li>U02 分类地图 → 费曼听不懂／酥皮格拉底</li>
+<li>U04 幻觉与验证 → 天黑请推理／酥皮格拉底</li>
+<li>U05 提示词怎么起作用 → 天黑请推理／鲁班不一般</li>
+<li>U06 上手用 AI 学知识 → 鲁班不一般／费曼听不懂</li>
+<li>U08 红线与依赖 → 动口不动手／酥皮格拉底</li>
+<li>U10 拥抱而非抵触 → 包袱请就位／动口不动手</li>
+</ol>
+<p><strong>适合谁</strong>：爱听故事、先被冲击才有动力的人。<strong>全程覆盖 10 / 10 个单元。</strong></p>
+
+<h3>路线三 · 动手优先路</h3>
+<p><strong>思路</strong>：先做出一个东西，再回头问"为什么"，专治坐不住。</p>
+<div class="mermaid-wrap"><pre class="mermaid">
+graph TD
+    U06[U06 上手用AI学知识]
+    U09[U09 两个反转故事]
+    U01[U01 AI是什么]
+    U02[U02 分类地图]
+    U03[U03 现状与边界]
+    U05[U05 提示词怎么起作用]
+    U04[U04 幻觉与验证]
+    U07[U07 AI的利与弊]
+    U08[U08 红线与依赖]
+    U10[U10 拥抱而非抵触]
+    U06 --> U09
+    U09 --> U01
+    U01 --> U02
+    U02 --> U03
+    U03 --> U05
+    U05 --> U04
+    U04 --> U07
+    U07 --> U08
+    U08 --> U10
+</pre></div>
+<p><strong>逐节点说明</strong></p>
+<ol>
+<li>U06 上手用 AI 学知识 → 鲁班不一般／费曼听不懂</li>
+<li>U09 两个反转故事 → 游戏不能停</li>
+<li>U01 AI 是什么 → 酥皮格拉底</li>
+<li>U02 分类地图 → 费曼听不懂／酥皮格拉底</li>
+<li>U03 现状与边界 → 游戏不能停／费曼听不懂</li>
+<li>U05 提示词怎么起作用 → 天黑请推理／鲁班不一般</li>
+<li>U04 幻觉与验证 → 天黑请推理／酥皮格拉底</li>
+<li>U07 AI 的利与弊 → 动口不动手</li>
+<li>U08 红线与依赖 → 动口不动手／酥皮格拉底</li>
+<li>U10 拥抱而非抵触 → 包袱请就位／动口不动手</li>
+</ol>
+<p><strong>适合谁</strong>：坐不住、先动手才肯想的人。<strong>全程覆盖 10 / 10 个单元。</strong></p>
+
+<h3>路线四 · 思辨深挖路</h3>
+<p><strong>思路</strong>：把利弊与红线的辩论提前，用争议倒逼理解。</p>
+<div class="mermaid-wrap"><pre class="mermaid">
+graph TD
+    U07[U07 AI的利与弊]
+    U08[U08 红线与依赖]
+    U01[U01 AI是什么]
+    U02[U02 分类地图]
+    U03[U03 现状与边界]
+    U04[U04 幻觉与验证]
+    U05[U05 提示词怎么起作用]
+    U06[U06 上手用AI学知识]
+    U09[U09 两个反转故事]
+    U10[U10 拥抱而非抵触]
+    U07 --> U08
+    U08 --> U01
+    U01 --> U02
+    U02 --> U03
+    U03 --> U04
+    U04 --> U05
+    U05 --> U06
+    U06 --> U09
+    U09 --> U10
+</pre></div>
+<p><strong>逐节点说明</strong></p>
+<ol>
+<li>U07 AI 的利与弊 → 动口不动手</li>
+<li>U08 红线与依赖 → 动口不动手／酥皮格拉底</li>
+<li>U01 AI 是什么 → 酥皮格拉底</li>
+<li>U02 分类地图 → 费曼听不懂／酥皮格拉底</li>
+<li>U03 现状与边界 → 游戏不能停／费曼听不懂</li>
+<li>U04 幻觉与验证 → 天黑请推理／酥皮格拉底</li>
+<li>U05 提示词怎么起作用 → 天黑请推理／鲁班不一般</li>
+<li>U06 上手用 AI 学知识 → 鲁班不一般／费曼听不懂</li>
+<li>U09 两个反转故事 → 游戏不能停</li>
+<li>U10 拥抱而非抵触 → 包袱请就位／动口不动手</li>
+</ol>
+<p><strong>适合谁</strong>：爱抬杠、喜欢先辩再学的人。<strong>全程覆盖 10 / 10 个单元。</strong></p>
+
+<blockquote><strong>出图自检</strong>：四条路线各 10 个节点＝全量 10 个单元；无环；单链天然汇聚到唯一起点与唯一终点；矩形节点、声明与连线分行，标准 Mermaid 可解析。</blockquote>
+
+<h2>四、学习文档抬头（必出，画像坐标系）</h2>
+<p><strong>课程名</strong>：AI 扫盲与上手——大一新生的第一堂人工智能课<br><strong>课程码</strong>：<code>AILITE-2026A</code><br><strong>拆解时间</strong>：2026-12-07</p>
+<p><strong>单元清单</strong>（编号＋名称＋类型＋难度＋匹配方式）</p>
+<ul>
+<li>U01 AI 是什么｜概念型｜入门｜酥皮格拉底</li>
+<li>U02 分类地图｜概念型｜入门｜费曼听不懂、酥皮格拉底</li>
+<li>U03 现状与边界｜案例人物型｜进阶｜游戏不能停、费曼听不懂</li>
+<li>U04 幻觉与验证｜逻辑链型｜进阶｜天黑请推理、酥皮格拉底</li>
+<li>U05 提示词怎么起作用｜逻辑链型｜进阶｜天黑请推理、鲁班不一般</li>
+<li>U06 上手用 AI 学知识｜实操验证型｜入门｜鲁班不一般、费曼听不懂</li>
+<li>U07 AI 的利与弊｜逻辑链型｜进阶｜动口不动手</li>
+<li>U08 红线与依赖｜概念型｜进阶｜动口不动手、酥皮格拉底</li>
+<li>U09 两个反转故事｜案例人物型｜入门｜游戏不能停</li>
+<li>U10 拥抱而非抵触｜哲理收尾型｜入门｜包袱请就位、动口不动手</li>
+</ul>
+<p><strong>每组学习目标与达标判据</strong>：见上方 17 张入场券第二段，逐单元对应，未省略。</p>
+<p><strong>考察范围</strong>：AI 分类、能力边界、幻觉与验证、提示词机制、上手实操、利弊辨析、诚信红线、案例与心态收尾。<strong>不覆盖</strong>：AI 发展史编年、模型内部数学原理、专业软件操作（演示探索未设）。</p>
+
+<h2>五、教案提示（详尽版）</h2>
+
+<h3>U01 · AI 是什么</h3>
+<ul>
+<li><strong>学习目标</strong>：学生能区分"工具"与"协作伙伴"两种隐喻，用自己的话定义 AI。</li>
+<li><strong>重难点</strong>：重点＝两种隐喻的区别；难点＝拟人化倾向纠正。</li>
+<li><strong>教学建议</strong>：先让学生列举"手机里替你做判断的功能"，从经验切入，再给定义，最后讨论"伙伴不等于权威"。</li>
+<li><strong>课堂环节</strong>：导入 5 min（举手调查）→ 讲授 10 min → 互动 15 min（酥皮式提问）→ 实践 10 min（写自己的定义）→ 小结 5 min。</li>
+<li><strong>常见卡点</strong>：学生说"AI 就是聊天机器人"——用相册自动归类反问，逼出"判断"成分。</li>
+<li><strong>评估证据</strong>：学生写出的定义含"能执行需人类智能的任务"且说出 2 点区别。</li>
+<li><strong>课后任务</strong>：找 1 个生活中的 AI 功能，拍图并写一句它替你做了什么判断；提交图片＋文字，预估 15 min。</li>
+<li><strong>支持工具</strong>：概念清单卡（券 01）、手机相册或语音助手。</li>
+</ul>
+
+<h3>U02 · 分类地图</h3>
+<ul>
+<li><strong>学习目标</strong>：讲解并归类生成式／分析式／助手型 AI。</li>
+<li><strong>重难点</strong>：重点＝按功能分类；难点＝跨界产品的动态归类。</li>
+<li><strong>教学建议</strong>：先让学生给 3 个熟悉产品贴标签，暴露"按品牌分"的错误，再给功能分类法，最后用跨界产品做辨析。</li>
+<li><strong>课堂环节</strong>：导入 5 min → 讲授 12 min → 互动 15 min（费曼讲解＋追问）→ 实践 8 min → 小结 5 min。</li>
+<li><strong>常见卡点</strong>："生成式更高级"——用"写文章 vs 查数据"说明是任务适配不是层级。</li>
+<li><strong>评估证据</strong>：学生能把 3 个陌生产品正确归类并说出依据。</li>
+<li><strong>课后任务</strong>：列自己常用的 3 个 AI 工具并归类，写一句理由；提交清单，预估 10 min。</li>
+<li><strong>支持工具</strong>：券 02、券 03、常见 AI 工具截图。</li>
+</ul>
+
+<h3>U03 · 现状与边界</h3>
+<ul>
+<li><strong>学习目标</strong>：判断"能演示"与"能交付"的差别，指出人需补位的环节。</li>
+<li><strong>重难点</strong>：重点＝能力边界；难点＝流畅表达带来的误判。</li>
+<li><strong>教学建议</strong>：放一段 AI 炫酷演示，问"这能直接交作业吗"，再用券 04 的四关剧情带学生做判断。</li>
+<li><strong>课堂环节</strong>：导入 8 min（演示）→ 讲授 7 min → 互动 20 min（游戏三关）→ 实践 5 min → 小结 5 min。</li>
+<li><strong>常见卡点</strong>：学生把演示成功当承诺——追问"如果它明天不稳定呢"。</li>
+<li><strong>评估证据</strong>：通关记录里至少 3 次正确边界判断。</li>
+<li><strong>课后任务</strong>：找一个 AI 产品宣传视频，写出"它没告诉你的一个限制"；提交文字，预估 20 min。</li>
+<li><strong>支持工具</strong>：券 04、券 05、演示视频。</li>
+</ul>
+
+<h3>U04 · 幻觉与验证</h3>
+<ul>
+<li><strong>学习目标</strong>：推导幻觉机制，列出"何时必须查证"的判断清单。</li>
+<li><strong>重难点</strong>：重点＝概率生成≠事实；难点＝信源独立性。</li>
+<li><strong>教学建议</strong>：先出示一个 AI 编造的真实感案例，再让学生推"为什么它会这么自信"，最后讨论验证链。</li>
+<li><strong>课堂环节</strong>：导入 5 min → 推演 20 min（天黑请推理）→ 互动 10 min（酥皮提问）→ 实践 5 min → 小结 5 min。</li>
+<li><strong>常见卡点</strong>：用同一个 AI 再问一遍当验证——点明信源不独立。</li>
+<li><strong>评估证据</strong>：学生列出 3 条判断规则，含 1 条信源独立性。</li>
+<li><strong>课后任务</strong>：用 AI 生成一个事实性回答，手动查证其中 2 个事实并记下来源；提交记录，预估 25 min。</li>
+<li><strong>支持工具</strong>：券 06、券 07、MathML 命题卡。</li>
+</ul>
+
+<h3>U05 · 提示词怎么起作用</h3>
+<ul>
+<li><strong>学习目标</strong>：推导三要素机制，做控制变量对比实验。</li>
+<li><strong>重难点</strong>：重点＝任务明确度与约束；难点＝控制变量意识。</li>
+<li><strong>教学建议</strong>：先展示同一问题的两种问法输出差异，再让学生猜"改了什么"，最后做三组实验。</li>
+<li><strong>课堂环节</strong>：导入 5 min → 推演 15 min → 实践 20 min（鲁班带练）→ 互动 5 min → 小结 5 min。</li>
+<li><strong>常见卡点</strong>：学生一次改三个要素——要求每次只改一个并记录。</li>
+<li><strong>评估证据</strong>：3 组对比截图＋每组一句结论，指出具体差异。</li>
+<li><strong>课后任务</strong>：把实验里效果最好的一版提示词保存，写一句为什么好；提交文档，预估 30 min。</li>
+<li><strong>支持工具</strong>：券 08、券 09、AI 对话工具。</li>
+</ul>
+
+<h3>U06 · 上手用 AI 学知识</h3>
+<ul>
+<li><strong>学习目标</strong>：完成"提问—追问—验证"完整动作，并用费曼讲解确认真懂。</li>
+<li><strong>重难点</strong>：重点＝追问质量；难点＝区分"看着会了"和"真懂"。</li>
+<li><strong>教学建议</strong>：让学生选一个一直不好意思问的问题，先自己问 AI，再带 2 次追问要求，最后讲给同桌听。</li>
+<li><strong>课堂环节</strong>：导入 5 min → 实践 20 min（鲁班）→ 讲解 15 min（费曼）→ 互动 5 min → 小结 5 min。</li>
+<li><strong>常见卡点</strong>：学生照抄 AI 原文复述——要求用自己的话，并追问"为什么"。</li>
+<li><strong>评估证据</strong>：提问记录含 2 次以上递进追问＋本人复述＋验证来源。</li>
+<li><strong>课后任务</strong>：把讲通的知识点整理成 5 行笔记；提交笔记，预估 15 min。</li>
+<li><strong>支持工具</strong>：券 10、券 11、《提问记录》模板。</li>
+</ul>
+
+<h3>U07 · AI 的利与弊</h3>
+<ul>
+<li><strong>学习目标</strong>：正反双向立论，记录论点存活情况。</li>
+<li><strong>重难点</strong>：重点＝双向论证；难点＝条件化立场。</li>
+<li><strong>教学建议</strong>：CEO 主持接题，学生定立场后 1v1 辩论，焦点辩完做守门提示。</li>
+<li><strong>课堂环节</strong>：导入 5 min → 候选与选边 5 min → 立论 10 min → 自由交锋 20 min → 复盘 10 min。</li>
+<li><strong>常见卡点</strong>：学生只讲一边——要求换边再辩一轮。</li>
+<li><strong>评估证据</strong>：辩论复盘逐条记"哪条站住、被哪句驳倒"。</li>
+<li><strong>课后任务</strong>：写 200 字立场陈述，含至少 2 个条件限定；提交文字，预估 20 min。</li>
+<li><strong>支持工具</strong>：券 12、《辩论复盘》模板。</li>
+</ul>
+
+<h3>U08 · 红线与依赖</h3>
+<ul>
+<li><strong>学习目标</strong>：划出"可用／需声明／禁止"三类行为清单。</li>
+<li><strong>重难点</strong>：重点＝诚信边界；难点＝模糊场景判断。</li>
+<li><strong>教学建议</strong>：用真实场景题（润色、代写、代码改写）做辩论，再用酥皮提问逼出三类清单。</li>
+<li><strong>课堂环节</strong>：导入 5 min → 辩论 20 min → 提问 10 min → 实践 10 min → 小结 5 min。</li>
+<li><strong>常见卡点</strong>："AI 说没问题就合规"——点明 AI 不了解课程规则。</li>
+<li><strong>评估证据</strong>：三类各 2 个例子，"需声明"类含求证实操。</li>
+<li><strong>课后任务</strong>：查本校学术诚信规定中 AI 相关条款，写 3 条自己的行为准则；提交文字，预估 20 min。</li>
+<li><strong>支持工具</strong>：券 13、券 14、本校规定文本。</li>
+</ul>
+
+<h3>U09 · 两个反转故事</h3>
+<ul>
+<li><strong>学习目标</strong>：在剧情判断中体会"用错比不用糟、用对省一半力"。</li>
+<li><strong>重难点</strong>：重点＝任务适配；难点＝核验习惯。</li>
+<li><strong>教学建议</strong>：让学生进入期末周情境，三关逐个做判断，走错就复盘原因再重来。</li>
+<li><strong>课堂环节</strong>：导入 5 min → 游戏 25 min → 复盘 10 min → 小结 5 min。</li>
+<li><strong>常见卡点</strong>：学生凭直觉选——要求说出判断依据。</li>
+<li><strong>评估证据</strong>：三关正确选择＋一条个人原则。</li>
+<li><strong>课后任务</strong>：写一个自己经历过的"AI 用错／用对"小故事；提交文字，预估 15 min。</li>
+<li><strong>支持工具</strong>：券 15。</li>
+</ul>
+
+<h3>U10 · 拥抱而非抵触</h3>
+<ul>
+<li><strong>学习目标</strong>：用戏剧与辩论表达"怕被取代→当学习搭子"的转变。</li>
+<li><strong>重难点</strong>：重点＝心态转变的可视化；难点＝口号化。</li>
+<li><strong>教学建议</strong>：先排戏（三层推进），关声音看画面检验知识点是否有效；再以辩论收口，逼出条件化立场。</li>
+<li><strong>课堂环节</strong>：导入 5 min → 编排 15 min → 排练 15 min → 表演 10 min → 辩论与小结 10 min。</li>
+<li><strong>常见卡点</strong>：戏只有台词没有动作——用"关掉声音看画面"打回重写。</li>
+<li><strong>评估证据</strong>：演出档案＋含 2 个条件限定的立场陈述。</li>
+<li><strong>课后任务</strong>：写一句自己愿意遵守的"和 AI 相处原则"；提交文字，预估 10 min。</li>
+<li><strong>支持工具</strong>：券 16、券 17。</li>
+</ul>
+
+<script>
+(function(){
+  function generateTOC(){
+    var headings = document.querySelectorAll('h1, h2, h3');
+    if (headings.length < 2) return;
+    var list = document.getElementById('tocList');
+    if (!list) return;
+    headings.forEach(function(h, i){
+      if (!h.id) h.id = 'heading-' + i + '-' + h.textContent.trim().replace(/\s+/g,'-').slice(0,30);
+      var level = parseInt(h.tagName.charAt(1), 10);
+      var li = document.createElement('li');
+      li.className = 'toc-item level-' + level;
+      li.style.marginLeft = ((level - 1) * 20) + 'px';
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.className = 'toc-link';
+      a.textContent = h.textContent.trim();
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+  }
+  function initTOCInteraction(){
+    document.querySelectorAll('.toc-link').forEach(function(link){
+      link.addEventListener('click', function(e){
+        e.preventDefault();
+        var id = link.getAttribute('href').substring(1);
+        var target = document.getElementById(id);
+        if (target){
+          target.scrollIntoView({behavior:'smooth', block:'start'});
+          history.pushState(null, null, '#' + id);
+        }
+      });
+    });
+    var toggle = document.querySelector('.toc-toggle');
+    var list = document.getElementById('tocList');
+    if (toggle && list){
+      toggle.addEventListener('click', function(){
+        list.classList.toggle('expanded');
+        toggle.textContent = list.classList.contains('expanded') ? '收起' : '展开';
+      });
+    }
+    window.addEventListener('scroll', function(){
+      var headings = document.querySelectorAll('h1, h2, h3');
+      var current = '';
+      headings.forEach(function(h){
+        var r = h.getBoundingClientRect();
+        if (r.top <= 100 && r.bottom >= 0) current = h.id;
+      });
+      document.querySelectorAll('.toc-link').forEach(function(l){
+        l.classList.remove('active');
+        if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+      });
+    });
+  }
+  function createInternalLinks(){
+    document.querySelectorAll('table').forEach(function(t,i){ if(!t.id) t.id='tbl-'+(i+1); });
+    document.querySelectorAll('pre').forEach(function(p,i){ if(!p.id && !p.classList.contains('mermaid')) p.id='code-'+(i+1); });
+    var patterns = [
+      {re:/详见第(\d+)章/g, type:'heading'},
+      {re:/见第(\d+)节/g, type:'heading'},
+      {re:/如图(\d+)/g, type:'fig'},
+      {re:/见表(\d+)/g, type:'tbl'}
+    ];
+    var paras = document.querySelectorAll('p, li, blockquote');
+    paras.forEach(function(el){
+      var html = el.innerHTML, changed = false;
+      patterns.forEach(function(p){
+        p.re.lastIndex = 0;
+        if (p.re.test(html)){
+          html = html.replace(p.re, function(m, n){
+            changed = true;
+            var target = p.type === 'heading' ? '' : (p.type === 'fig' ? 'fig-' : 'tbl-') + n;
+            return '<a href="#' + target + '" class="internal-link">' + m + '</a>';
+          });
+        }
+      });
+      if (changed) el.innerHTML = html;
+    });
+    document.querySelectorAll('.internal-link').forEach(function(link){
+      link.addEventListener('click', function(e){
+        e.preventDefault();
+        var href = link.getAttribute('href');
+        var target = document.querySelector(href);
+        if (target){
+          target.scrollIntoView({behavior:'smooth', block:'center'});
+          target.style.transition = 'background 0.3s';
+          target.style.background = '#fef3c7';
+          setTimeout(function(){ target.style.background=''; }, 1500);
+        }
+      });
+    });
+  }
+  function ensureMermaid(){
+    if (typeof mermaid !== 'undefined') { initMermaid(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://unpkg.com/mermaid@11/dist/mermaid.min.js';
+    s.onload = function(){ initMermaid(); };
+    document.head.appendChild(s);
+  }
+  function boot(){
+    generateTOC();
+    initTOCInteraction();
+    createInternalLinks();
+    if (document.readyState === 'complete') ensureMermaid();
+    else window.addEventListener('load', ensureMermaid);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

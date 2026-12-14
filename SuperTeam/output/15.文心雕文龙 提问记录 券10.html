@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>提问记录 · 用 AI 搞懂 token · 券10</title>
+<style>
+/* ===== 全局样式固化清单（8.3.1） ===== */
+* { box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.75;
+    background: #fdf8ef;
+    color: #3a3021;
+    padding: 40px 20px;
+    margin: 0;
+}
+.doc-brand-mark {
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    color: #9aa7b5;
+    text-align: center;
+    margin: 0 auto 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef1f5;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.report-container {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffffffee;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 4px 24px rgba(217,119,6,0.07), 0 1px 3px rgba(0,0,0,0.04);
+}
+h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    border-left: 6px solid #d97706;
+    padding-left: 20px;
+    margin-top: 1em;
+    margin-bottom: 0.6em;
+    color: #78350f;
+    line-height: 1.35;
+}
+h2 { font-size: 1.4rem; font-weight: 700; margin-top: 1.6em; margin-bottom: 0.6em; color: #b45309; line-height: 1.35; }
+h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.2em; margin-bottom: 0.5em; line-height: 1.35; }
+p { margin-bottom: 1.5em; }
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+.metric-card {
+    background: white;
+    border: 1px solid #f5e3c8;
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.metric-card .metric-value { font-size: 1.9rem; font-weight: 700; color: #d97706; display: block; }
+.metric-card .metric-label { font-size: 0.8rem; color: #8a7355; margin-top: 4px; display: block; }
+.timeline { border-left: 3px solid #d97706; margin: 24px 0; padding-left: 24px; }
+.milestone { margin-bottom: 28px; position: relative; }
+.milestone::before {
+    content: ""; position: absolute; left: -31px; top: 4px;
+    width: 11px; height: 11px; border-radius: 50%; background: #d97706; border: 2px solid #fff;
+}
+.milestone-date { font-weight: 700; color: #b45309; display: block; margin-bottom: 8px; }
+.conclusion {
+    background: #fffbeb; border-top: 4px solid #d97706; padding: 20px;
+    margin-top: 32px; border-radius: 16px; font-weight: 500;
+}
+.conclusion::before {
+    content: "提问落点"; display: block; font-weight: 700; color: #b45309; margin-bottom: 12px;
+}
+.table-wrapper { overflow-x: auto; margin: 24px 0; border-radius: 16px; }
+.table-wrapper::after {
+    content: "← 左右滑动查看更多 →"; display: block; text-align: center;
+    font-size: 0.7rem; color: #8a9bb0; padding-top: 8px;
+}
+table { width: 100%; border-collapse: collapse; min-width: 500px; margin: 20px 0; border-radius: 16px; overflow: hidden; }
+th, td { border: 1px solid #f0e2cf; padding: 12px; text-align: left; }
+th { background: #d97706; color: #fff; }
+tr:nth-child(even) { background: #fdf8ef; }
+ul, ol { margin: 16px 0; padding-left: 2em; }
+li { margin: 8px 0; }
+ul ul, ol ol { padding-left: 2em; }
+code { background: #f7efe2; padding: 2px 6px; border-radius: 6px; font-family: 'JetBrains Mono','SF Mono',monospace; font-size: 0.9em; }
+pre { background: #1e1e2e; color: #e2e8f0; padding: 16px; border-radius: 12px; overflow-x: auto; line-height: 1.6; }
+pre code { background: transparent; padding: 0; }
+blockquote { border-left: 4px solid #d97706; background: #fdf8ef; padding: 12px 16px; margin: 16px 0; border-radius: 8px; color: #6b5a3e; }
+.toc-container { background: #f8fafc; border-radius: 12px; padding: 16px 20px; margin-bottom: 32px; border: 1px solid #e2e8f0; }
+.toc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+.toc-title { font-weight: 700; font-size: 1rem; color: #b45309; }
+.toc-toggle { background: none; border: none; color: #b45309; cursor: pointer; font-size: 0.8rem; }
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-item { margin: 8px 0; line-height: 1.4; }
+.toc-link { text-decoration: none; color: #4a5568; font-size: 0.9rem; display: block; padding: 4px 0; transition: color 0.2s; }
+.toc-link:hover { color: #b45309; text-decoration: underline; }
+.toc-link.active { color: #b45309; font-weight: 600; border-left: 3px solid #d97706; padding-left: 8px; }
+.internal-link { color: #b45309; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+.internal-link:hover { color: #78350f; text-decoration-thickness: 2px; }
+@media (max-width: 700px) { .two-columns { flex-direction: column; } }
+@media (max-width: 480px) {
+    body { padding: 16px; }
+    .report-container { box-shadow: none; padding: 20px; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+    .toc-container { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); }
+    .toc-list { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .toc-list.expanded { max-height: 500px; overflow-y: auto; }
+}
+</style>
+</head>
+<body>
+<div class="doc-brand-mark">汉末废柴堆 · 文心雕文龙</div>
+<div class="report-container">
+
+<h1>提问记录 · 用 AI 搞懂 token（券10）</h1>
+
+<h3>执行要点</h3>
+<p><strong>产出物清单</strong></p>
+<ul>
+<li>《提问记录》一份（含原始问题、2 次追问、自己的话复述、AI 之外的验证来源、能力信号表、教师复核栏）</li>
+</ul>
+
+<div class="metric-grid">
+<div class="metric-card"><span class="metric-value">2 次</span><span class="metric-label">追问 · 踩中判据</span></div>
+<div class="metric-card"><span class="metric-value">3 轮</span><span class="metric-label">原始问题 + 2 追问</span></div>
+<div class="metric-card"><span class="metric-value">1 个</span><span class="metric-label">AI 之外验证来源</span></div>
+<div class="metric-card"><span class="metric-value">5 / 6</span><span class="metric-label">能力维度有证据</span></div>
+</div>
+
+<h2>一、文档信息</h2>
+<div class="table-wrapper"><table>
+<tr><th>字段</th><th>内容</th></tr>
+<tr><td>课程名</td><td>人工智能通识（大学一年级）</td></tr>
+<tr><td>单元编号</td><td>券10</td></tr>
+<tr><td>单元名</td><td>U06 · 上手用 AI 学知识</td></tr>
+<tr><td>学习方式</td><td>动手实操（鲁班不一般）</td></tr>
+<tr><td>起止时间</td><td>起：2026-12-07 21:26 / 止：2026-12-07 21:38</td></tr>
+<tr><td>学习次序</td><td>本单元第 1 次学习</td></tr>
+</table></div>
+
+<h2>二、任务与验收</h2>
+<div class="table-wrapper"><table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>任务名</td><td>用 AI 搞懂一个不懂的知识点（token）</td></tr>
+<tr><td>目标产物</td><td>一份《提问记录》，含原始问题、至少 2 次追问、最终自己的话复述、验证来源</td></tr>
+<tr><td>验收判据</td><td>① 至少 2 次追问，第二次针对第一次回答里的不清楚处；② 最终复述是学生自己的话，不是复制 AI 原文；能说出验证来源</td></tr>
+<tr><td>工具与版本</td><td>国产 AI 对话工具；浏览器在线中文分词工具</td></tr>
+<tr><td>环境受限说明</td><td>Hugging Face 在线工具打不开，改用国内可访问的在线中文分词工具完成验证</td></tr>
+</table></div>
+
+<h2>三、原始问题与首次回答</h2>
+<p><strong>原始问题（原样发送）</strong></p>
+<blockquote>大模型的 token 是什么？我是大一学生，第一次听这个词，用我能懂的话讲。</blockquote>
+<p><strong>回答摘要</strong>：把 token 比作"AI 读文字用的小积木"，举"我/喜欢/吃/苹果"与更细的"我/喜/欢/吃/苹/果"两种切法，说"苹果对应 12345""编号变向量去计算"，收尾一句"token 是最小切分单位，是文字和数字之间的桥梁"。</p>
+<p><strong>老朽当场点的口子</strong>：一会儿切四块一会儿切六块，到底哪种算"最小"？"苹果=12345"谁定的？编号怎么变成向量？——<strong>看着通顺，不等于真懂。</strong></p>
+
+<h2>四、两次追问（原样）</h2>
+<div class="timeline">
+<div class="milestone">
+<span class="milestone-date">第 1 次追问 · 21:33</span>
+<blockquote>12345 和 678 这个编号 又是谁规定的 为什么苹果就对应12345</blockquote>
+<p><strong>回答摘要</strong>：AI 自己承认"苹果对应 12345 是我随口编的比方"；抛出"分词器""词表""编号按出现频率排、一旦定下永久固定"。</p>
+</div>
+<div class="milestone">
+<span class="milestone-date">第 2 次追问 · 21:35（针对第一次回答里的新词与前后矛盾）</span>
+<blockquote>分词器中如果既有 苹果 又有 苹 和 果 那么按照哪种方式划分</blockquote>
+<p><strong>回答摘要</strong>：讲贪心最长匹配 vs BPE/WordPiece，"不是按优先级查表，是按概率选最优切法"；等于认了"苹果算不算一个 token 没有统一答案，取决于模型"，把上一轮"苹果是一个 token"的自相矛盾追平。</p>
+</div>
+</div>
+
+<h2>五、最终自己的话复述（脱稿）</h2>
+<pre><code>token就是一个编号 文本再交给大模型时 因为大模型只认识数字 所以需要把文本变成数字编号 所以就使用分词器拆分成一个个能转换成编号的小单元 这些编号与单元的对应方式 以及分词器划分的方式 都不一样 根据大模型训练的情况决定</code></pre>
+<p><strong>判定</strong>：用自己的词，没抄 AI 的"小积木／密码本／电话簿"比喻；三层意思到位——文本转数字、分词器切小块再编号、编号与切法因模型训练而异。开头"token 就是一个编号"稍糙，老朽已指出：token 是那个小块，编号是它领到的号。</p>
+
+<h2>六、AI 之外的验证来源</h2>
+<ul>
+<li><strong>来源</strong>：浏览器在线中文分词工具（HanLP 在线演示，自研 MicroTokenizer / MicroTagger 软件包）</li>
+<li><strong>操作</strong>：输入"我喜欢吃苹果" → 分词得"我 / 喜欢 / 吃 / 苹果"；词性标注"我/m、喜欢/vt、吃/vt、苹果/n"；另有命名实体识别、文本分类 QUERY 0.9996038</li>
+<li><strong>过程</strong>：手边无教材 → Hugging Face 打不开 → 换国内可访问工具 → 亲手输入并读到切分结果</li>
+<li><strong>边界声明</strong>：此工具验证的是"文本会被切成小块、切法随工具而变"这一现象，与大模型 token 同理；<strong>不是大模型那本词表编号本身</strong>，不能当 token 编号的直接证据</li>
+</ul>
+
+<h2>七、能力信号与证据</h2>
+<blockquote>六维固定。本方式未观测到的维度写"未观测"，不得留默认值。每颗星必须附本文档内的证据定位与原话摘录。<br>星级写法：五星制，五符号连写。</blockquote>
+<div class="table-wrapper"><table>
+<tr><th>能力维度</th><th>星级（五星制）</th><th>证据（本文章节 + 原话摘录）</th><th>说明</th></tr>
+<tr><td>概念拆解</td><td>★★★★☆</td><td>五·复述："需要把文本变成数字编号…拆分成一个个能转换成编号的小单元"</td><td>把 token 拆成文本转数字—分词—编号三层</td></tr>
+<tr><td>逻辑推演</td><td>★★★★☆</td><td>四·两次追问，第 2 次直指"既有苹果又有苹和果按哪种划分"</td><td>第二次针对第一次回答的不清楚处与自相矛盾处，踩中判据</td></tr>
+<tr><td>表达输出</td><td>★★★☆☆</td><td>五·复述："这些编号与单元的对应方式…都不一样 根据大模型训练的情况决定"</td><td>用自己话、不抄比喻；但开头"token 就是一个编号"表述稍糙</td></tr>
+<tr><td>动手验证</td><td>★★★★☆</td><td>六·AI 之外来源：亲手在在线分词工具输入并读到切分结果</td><td>找到了 AI 之外的验证来源并实际动手；因工具受限换了替代，验的是现象非词表编号</td></tr>
+<tr><td>学习韧性</td><td>★★★★☆</td><td>六·过程："手边无教材 → Hugging Face 打不开 → 换国内工具"</td><td>路被堵住没停，自己换路完成验证</td></tr>
+<tr><td>知识迁移</td><td>未观测</td><td>本次为"照做"阶，未进入改造／自拟阶</td><td>按口径，迁移证据须来自任务三阶第二、三阶；本次未观测到</td></tr>
+</table></div>
+
+<h2>八、教师复核</h2>
+<blockquote>复核状态：□ 未复核　□ 已复核通过　□ 已复核调整<br>复核人：__________　日期：__________　批注：</blockquote>
+<p><strong>提示老师</strong>：本栏须人工填写。<strong>未经复核的文档禁止直接计入成绩。</strong></p>
+
+<div class="conclusion">看着通顺，不等于真懂——追到它自相矛盾处，再拿 AI 之外的工具亲手验一遍，知识才是自己的。</div>
+
+</div>
+
+<script>
+(function () {
+    function generateTOC() {
+        var headings = document.querySelectorAll('h1, h2, h3');
+        if (headings.length < 2) return;
+        headings.forEach(function (h, i) {
+            if (!h.id) h.id = 'heading-' + i + '-' + h.textContent.trim().replace(/\s+/g, '-').slice(0, 30);
+        });
+        var html = '<div class="toc-container"><div class="toc-header"><span class="toc-title">目录</span><button class="toc-toggle">收起</button></div><ul class="toc-list">';
+        headings.forEach(function (h) {
+            var level = parseInt(h.tagName[1], 10);
+            var indent = (level - 1) * 20;
+            html += '<li class="toc-item level-' + level + '" style="margin-left:' + indent + 'px"><a href="#' + h.id + '" class="toc-link">' + h.textContent + '</a></li>';
+        });
+        html += '</ul></div>';
+        var c = document.querySelector('.report-container');
+        if (c && !document.querySelector('.toc-container')) c.insertAdjacentHTML('afterbegin', html);
+    }
+    function initTOC() {
+        var toggle = document.querySelector('.toc-toggle');
+        var list = document.querySelector('.toc-list');
+        if (!toggle || !list) return;
+        toggle.addEventListener('click', function () {
+            var expanded = list.classList.toggle('expanded');
+            toggle.textContent = expanded ? '收起' : '展开';
+        });
+        document.querySelectorAll('.toc-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+                document.querySelectorAll('.toc-link').forEach(function (l) { l.classList.remove('active'); });
+                link.classList.add('active');
+                list.classList.remove('expanded');
+                toggle.textContent = '展开';
+            });
+        });
+        var links = document.querySelectorAll('.toc-link');
+        var targets = [];
+        links.forEach(function (l) { var el = document.getElementById(l.getAttribute('href').slice(1)); if (el) targets.push({ link: l, el: el }); });
+        function onScroll() {
+            var current = null;
+            targets.forEach(function (t) { if (t.el.getBoundingClientRect().top <= 120) current = t.link; });
+            links.forEach(function (l) { l.classList.remove('active'); });
+            if (current) current.classList.add('active');
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    }
+    function markInternalLinks() {
+        document.querySelectorAll('a.internal-link').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                var href = a.getAttribute('href');
+                if (href && href.charAt(0) === '#') {
+                    var el = document.getElementById(href.slice(1));
+                    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); }
+                }
+            });
+        });
+    }
+    generateTOC();
+    initTOC();
+    markInternalLinks();
+})();
+</script>
+</body>
+</html>

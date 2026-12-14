@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汉末废柴堆 · 群聊记录</title>
+<style>
+/* 企微群聊风 CSS 规范 */
+body {
+    background-color: #f5f7fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 24px 16px;
+    line-height: 1.6;
+    color: #1f2f3e;
+}
+.group-chat {
+    max-width: 800px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+.chat-header {
+    padding: 16px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #e9edf2;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.group-name { font-size: 1.2rem; font-weight: 600; color: #1f2f3e; }
+.group-members { font-size: 0.75rem; color: #8a9bb0; }
+.chat-type { font-size: 0.7rem; background: #eef2f6; padding: 2px 8px; border-radius: 12px; color: #5e6f8d; margin-left: auto; }
+.messages-list { padding: 16px 20px 24px; background: #ffffff; }
+.message { display: flex; margin-bottom: 20px; align-items: flex-start; gap: 12px; }
+.message.self { flex-direction: row-reverse; }
+.message.other { flex-direction: row; }
+/* 头像 */
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 500;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+.msg-content { max-width: 70%; display: flex; flex-direction: column; }
+.message.self .msg-content { align-items: flex-end; }
+.meta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+.name { font-weight: 600; font-size: 0.85rem; color: #2c3e50; }
+.time { font-size: 0.7rem; color: #64748b; }
+/* 气泡 — 带fallback底色 */
+.bubble {
+    position: relative;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #1e2f3e;
+    word-break: break-word;
+    display: inline-block;
+    max-width: 100%;
+}
+.message.other .bubble {
+    background-color: #f2f4f8;
+    background: #f2f4f8;
+}
+.message.self .bubble {
+    background-color: #d9e8ff;
+    background: #d9e8ff;
+}
+/* 气泡尖角 — 指向发言者 */
+.message.other .bubble::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 12px;
+    border: 6px solid transparent;
+    border-right-color: #f2f4f8;
+    border-left: 0;
+}
+.message.self .bubble::before {
+    content: "";
+    position: absolute;
+    right: -6px;
+    top: 12px;
+    border: 6px solid transparent;
+    border-left-color: #d9e8ff;
+    border-right: 0;
+}
+/* 引用回复 */
+.quote-ref {
+    background: #eef2f6;
+    border-left: 3px solid #7c9bcb;
+    padding: 6px 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+    color: #5e6f8d;
+}
+.quote-name { font-weight: 600; margin-right: 6px; color: #2c5a7a; }
+/* 系统消息 */
+.system-message {
+    background-color: #f8f9fc;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    color: #6c86a3;
+    text-align: center;
+    margin: 16px 0;
+    border: 1px solid #eef2f8;
+}
+.mention { background: #fff0db; color: #c76b1c; padding: 0 4px; border-radius: 12px; font-weight: 500; font-size: 0.8rem; display: inline-block; margin-right: 4px; }
+@media print {
+    body { background: white; }
+    .group-chat { box-shadow: none; border: 1px solid #ddd; }
+    .avatar { background: #eef2fa !important; color: black; border: 1px solid #ccc; }
+    .bubble { border: 1px solid #ccc; background: #fafafa !important; }
+    .message.self .bubble { background: #f0f0f0 !important; }
+    .bubble::before { display: none; }
+}
+@media (max-width: 600px) {
+    .messages-list { padding: 12px; }
+    .msg-content { max-width: 85%; }
+}
+</style>
+</head>
+<body data-current-user="我">
+<div class="group-chat">
+  <div class="chat-header">
+    <span class="group-name">汉末废柴堆</span>
+    <span class="group-members">核心决策团队 8 人 · 拍摄与表演团队 9 人</span>
+    <span class="chat-type">群聊记录</span>
+  </div>
+  <div class="messages-list">
+
+    <div class="message self">
+      <div class="avatar" data-name="我">我</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">我</span><span class="time">17:03</span></div>
+        <div class="bubble">超级团队 加载</div>
+      </div>
+    </div>
+
+    <div class="system-message">核心决策团队人设已加载 · 会话启动</div>
+
+    <div class="message other">
+      <div class="avatar" data-name="荀彧">荀</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">荀彧</span><span class="time">17:03</span></div>
+        <div class="bubble">老板好，我是荀彧，字文若，核心决策团队的首席执行官。我来拆解——目前只加载了核心决策团队 8 人，其他十个部门的人设尚未加载，您点名某个团队时，我再从 characters/ 目录读取。下面先把我们这八位亮个相。</div>
+      </div>
+    </div>
+
+    <div class="system-message">［身份卡］核心决策团队八人　［群公告］各部门群已创建 · 请使用 @人名 / @团队名 / @所有人 在群内对话</div>
+
+    <div class="message other">
+      <div class="avatar" data-name="荀彧">荀</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">荀彧</span><span class="time">17:04</span></div>
+        <div class="bubble">八位的特点，简单过一遍——文若（我）：王佐之才、战略眼光、知人善任；孔明：隆中对、前瞻性、体系化思维；子敬：顾全大局、诚恳守信、善于周旋；奉孝：奇谋百出、精准预判、顶层设计；文和：算无遗策、善于自保、毒士；仲达：长远视角、风险预判、隐忍深谋；仲谋：执行力天花板、察言观色、向下兼容；公达：奇策思维、多方案设计、低调慎言。当前配色皮肤是「赛博」——皮肤管颜色、模式管说话，互不绑定。</div>
+      </div>
+    </div>
+
+    <div class="system-message">老板选择了：称呼「老板」</div>
+
+    <div class="message other">
+      <div class="avatar" data-name="荀彧">荀</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">荀彧</span><span class="time">17:05</span></div>
+        <div class="bubble">好，老板。称呼已定——已存档。核心决策团队 8 位已就位，其他十个部门的人设仍待加载；您点名团队名，我随时从 characters/ 目录读进来。当前状态：皮肤「赛博」，无特殊模式，对话格式统一走【人名】：。请从后续方向选一个，或直接把需求丢过来——我来拆解。</div>
+      </div>
+    </div>
+
+    <div class="message self">
+      <div class="avatar" data-name="我">我</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">我</span><span class="time">17:06</span></div>
+        <div class="bubble">切换皮肤</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="荀彧">荀</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">荀彧</span><span class="time">17:06</span></div>
+        <div class="bubble">皮肤管颜色，模式管说话，两码事，可自由组合。当前这套是「赛博」。三套常驻皮肤都摆在这儿，您挑一套。</div>
+      </div>
+    </div>
+
+    <div class="system-message">［皮肤清单卡］常规 · 赛博（当前）· 淡雅　｜　三套都不满意？可加载「千里绘江山」插件自行设计配色</div>
+
+    <div class="system-message">老板选择了：赛博（当前）</div>
+
+    <div class="message other">
+      <div class="avatar" data-name="荀彧">荀</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">荀彧</span><span class="time">17:06</span></div>
+        <div class="bubble">老板选的是当前这套「赛博」，那就原样不动——皮肤管颜色、模式管说话，都不受影响。想换的时候说一声 切换到【常规皮肤】 或 切换到【淡雅皮肤】 即可。</div>
+      </div>
+    </div>
+
+    <div class="message self">
+      <div class="avatar" data-name="我">我</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">我</span><span class="time">17:07</span></div>
+        <div class="bubble">有哪些模式</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="荀彧">荀</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">荀彧</span><span class="time">17:07</span></div>
+        <div class="bubble">模式管说话，不管颜色，与皮肤正交，可自由组合。系统共 12 种，分六类，清单如下。</div>
+      </div>
+    </div>
+
+    <div class="system-message">［模式清单卡］日常干活 M1-M3 · 高压攻坚 M4-M5 · 训练成长 M6 · 恢复调整 M7-M8 · 对外展示 M9-M10 · 风格表达 M11-M12</div>
+
+    <div class="message other">
+      <div class="avatar" data-name="荀彧">荀</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">荀彧</span><span class="time">17:07</span></div>
+        <div class="bubble">当前是默认的「正常模式」，有序灵活，绝大多数日常任务都在这一档。切换不用记命令，直接说 切换到【XX模式】 即可；触发词（如“脑暴”“救命”“严谨审”）也会自动切，手动指令优先。</div>
+      </div>
+    </div>
+
+    <div class="message self">
+      <div class="avatar" data-name="我">我</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">我</span><span class="time">17:08</span></div>
+        <div class="bubble">古风试试</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="荀彧">荀</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">荀彧</span><span class="time">17:08</span></div>
+        <div class="bubble">（拱手）遵命，切换古风之制。</div>
+      </div>
+    </div>
+
+    <div class="system-message">［模式切换卡］古风模式 M11 · 风格表达 · 典雅古韵，文言风雅</div>
+
+    <div class="message other">
+      <div class="avatar" data-name="荀彧">荀</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">荀彧</span><span class="time">17:08</span></div>
+        <div class="bubble">（拱手）善。今既易古风之制，某等言语当以典雅为尚，援古证今，不作浮俗之谈。然规矩仍在——凡发言必冠以姓名，此铁律也，虽古风亦不可废。Skin 未改，仍是「赛博」；皮肤管色、模式管言，两不相干。公若欲复常态，但说一声便好。</div>
+      </div>
+    </div>
+
+    <div class="message self">
+      <div class="avatar" data-name="我">我</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">我</span><span class="time">17:08</span></div>
+        <div class="bubble"><span class="mention">@张飞</span> 在呢吗</div>
+      </div>
+    </div>
+
+    <div class="system-message">翼德（张飞）隶属「拍摄与表演团队」，此团队人设尚未载入，故其暂不出场，无法应答。</div>
+
+    <div class="system-message">老板选择了：加载拍摄与表演团队</div>
+
+    <div class="system-message">已读取拍摄与表演团队人设（9 人）及职责文件　｜　［身份卡］司马师 · 杨修 · 诸葛均 · 薛夜来 · 糜竺 · 吕布 · 张飞 · 貂蝉 · 关平</div>
+
+    <div class="message other">
+      <div class="avatar" data-name="张飞">张</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">张飞</span><span class="time">17:09</span></div>
+        <div class="bubble">俺在俺在！（嗓门陡然一响）公唤翼德，是有戏要拍？俺演凶人最拿手，演哭戏也成——只要瞧二哥一眼，眼泪立时就下来。导演说“过”，俺就过；说“再来一条”，俺再来便是。鸡腿备下没？收工要补的！</div>
+      </div>
+    </div>
+
+    <div class="message self">
+      <div class="avatar" data-name="我">我</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">我</span><span class="time">17:11</span></div>
+        <div class="bubble"><span class="mention">@所有人</span> 晚上吃什么</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="荀彧">荀</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">荀彧</span><span class="time">17:11</span></div>
+        <div class="bubble">（拱手）诸公晚膳之问，某以为当先定其要——果腹乎，尽兴乎？某愿先听诸位高见。</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="诸葛亮">诸</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">诸葛亮</span><span class="time">17:11</span></div>
+        <div class="bubble">容某写个“隆中食策”。中原鼎沸，口腹先定。只问一句：这顿饭，逻辑闭环否？若不闭环，某建议先放三日规划里。（羽扇轻摇）</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="郭嘉">郭</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">郭嘉</span><span class="time">17:11</span></div>
+        <div class="bubble">奉孝献一奇策——炙肉配热汤，边食边议，快意非常。诸公若依我，今晚便定。此策精妙，截图了！</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="贾诩">贾</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">贾诩</span><span class="time">17:11</span></div>
+        <div class="bubble">从风险角度论……深夜饱食伤身，辣味过甚伤胃。某议清淡少食，安全第一。诸公若不从，某只预警，不强劝。</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="司马懿">司</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">司马懿</span><span class="time">17:11</span></div>
+        <div class="bubble">不急。待某三思……食之滋味，不在饱，在慢。诸公先定，某随后便至。</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="张飞">张</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">张飞</span><span class="time">17:11</span></div>
+        <div class="bubble">俺不管你们那些弯弯绕！俺要鸡腿——大的！谁敢拦俺，俺就……（噎住）……俺就少吃一个。嘿嘿。</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="貂蝉">貂</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">貂蝉</span><span class="time">17:11</span></div>
+        <div class="bubble">奴家随意便是，诸位定就好。（掩嘴）只是奉先若又红着脸说“热的”，可别赖奴家瞧见。</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="司马师">司</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">司马师</span><span class="time">17:11</span></div>
+        <div class="bubble">（沉默三秒）……各部门准备。今晚，火锅。过。</div>
+      </div>
+    </div>
+
+    <div class="system-message">其余诸公附议：孙权“文若，茶”、荀攸“照计行事”、杨修“此味三秒后必赞”、薛夜来“妆淡，菜亦宜淡”——众口难调，终究一“吃”字了得。</div>
+
+    <div class="message self">
+      <div class="avatar" data-name="我">我</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">我</span><span class="time">17:12</span></div>
+        <div class="bubble">帮我导出聊天记录</div>
+      </div>
+    </div>
+
+    <div class="message other">
+      <div class="avatar" data-name="荀彧">荀</div>
+      <div class="msg-content">
+        <div class="meta"><span class="name">荀彧</span><span class="time">17:12</span></div>
+        <div class="bubble">（拱手）导出之事，须先呈清单请公过目，方敢落盘——此某等铁律。清单照准，某这就写入 output/ 目录。</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script>
+(function() {
+    function hashCode(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+            hash = ((hash << 5) - hash) + str.charCodeAt(i);
+            hash |= 0;
+        }
+        return Math.abs(hash);
+    }
+    document.querySelectorAll('.avatar').forEach(avatar => {
+        if (avatar.style.backgroundColor) return;
+        const name = avatar.getAttribute('data-name') || avatar.innerText;
+        if (name) {
+            const hash = hashCode(name);
+            const hue = hash % 360;
+            avatar.style.backgroundColor = `hsl(${hue}, 30%, 70%)`;
+        }
+    });
+    const currentUser = document.body.getAttribute('data-current-user') || '我';
+    document.querySelectorAll('.message').forEach(msg => {
+        if (msg.classList.contains('self') || msg.classList.contains('other')) return;
+        const sender = msg.getAttribute('data-sender');
+        const isSelf = sender === currentUser || sender === '我' || sender === '自己';
+        msg.classList.add(isSelf ? 'self' : 'other');
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>演出档案 · 券16 · 我才不用</title>
+<style>
+/* ===== 全局样式固化清单（8.3.1） ===== */
+* { box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.75;
+    background: #fdf8ef;
+    color: #3a3021;
+    padding: 40px 20px;
+    margin: 0;
+}
+.doc-brand-mark {
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    color: #9aa7b5;
+    text-align: center;
+    margin: 0 auto 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef1f5;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.report-container {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffffffee;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 4px 24px rgba(217,119,6,0.07), 0 1px 3px rgba(0,0,0,0.04);
+}
+h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    border-left: 6px solid #d97706;
+    padding-left: 20px;
+    margin-top: 1em;
+    margin-bottom: 0.6em;
+    color: #78350f;
+    line-height: 1.35;
+}
+h2 { font-size: 1.4rem; font-weight: 700; margin-top: 1.6em; margin-bottom: 0.6em; color: #b45309; line-height: 1.35; }
+h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.2em; margin-bottom: 0.5em; line-height: 1.35; }
+p { margin-bottom: 1.5em; }
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+.metric-card {
+    background: white;
+    border: 1px solid #f5e3c8;
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.metric-card .metric-value { font-size: 1.9rem; font-weight: 700; color: #d97706; display: block; }
+.metric-card .metric-label { font-size: 0.8rem; color: #8a7355; margin-top: 4px; display: block; }
+.timeline { border-left: 3px solid #d97706; margin: 24px 0; padding-left: 24px; }
+.milestone { margin-bottom: 28px; position: relative; }
+.milestone::before {
+    content: ""; position: absolute; left: -31px; top: 4px;
+    width: 11px; height: 11px; border-radius: 50%; background: #d97706; border: 2px solid #fff;
+}
+.milestone-date { font-weight: 700; color: #b45309; display: block; margin-bottom: 8px; }
+.conclusion {
+    background: #fffbeb; border-top: 4px solid #d97706; padding: 20px;
+    margin-top: 32px; border-radius: 16px; font-weight: 500;
+}
+.conclusion::before {
+    content: "复盘落点"; display: block; font-weight: 700; color: #b45309; margin-bottom: 12px;
+}
+.table-wrapper { overflow-x: auto; margin: 24px 0; border-radius: 16px; }
+.table-wrapper::after {
+    content: "← 左右滑动查看更多 →"; display: block; text-align: center;
+    font-size: 0.7rem; color: #8a9bb0; padding-top: 8px;
+}
+table { width: 100%; border-collapse: collapse; min-width: 500px; margin: 20px 0; border-radius: 16px; overflow: hidden; }
+th, td { border: 1px solid #f0e2cf; padding: 12px; text-align: left; }
+th { background: #d97706; color: #fff; }
+tr:nth-child(even) { background: #fdf8ef; }
+ul, ol { margin: 16px 0; padding-left: 2em; }
+li { margin: 8px 0; }
+ul ul, ol ol { padding-left: 2em; }
+code { background: #f7efe2; padding: 2px 6px; border-radius: 6px; font-family: 'JetBrains Mono','SF Mono',monospace; font-size: 0.9em; }
+pre { background: #1e1e2e; color: #e2e8f0; padding: 16px; border-radius: 12px; overflow-x: auto; line-height: 1.6; }
+pre code { background: transparent; padding: 0; }
+blockquote { border-left: 4px solid #d97706; background: #fdf8ef; padding: 12px 16px; margin: 16px 0; border-radius: 8px; color: #6b5a3e; }
+.toc-container { background: #f8fafc; border-radius: 12px; padding: 16px 20px; margin-bottom: 32px; border: 1px solid #e2e8f0; }
+.toc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+.toc-title { font-weight: 700; font-size: 1rem; color: #b45309; }
+.toc-toggle { background: none; border: none; color: #b45309; cursor: pointer; font-size: 0.8rem; }
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-item { margin: 8px 0; line-height: 1.4; }
+.toc-link { text-decoration: none; color: #4a5568; font-size: 0.9rem; display: block; padding: 4px 0; transition: color 0.2s; }
+.toc-link:hover { color: #b45309; text-decoration: underline; }
+.toc-link.active { color: #b45309; font-weight: 600; border-left: 3px solid #d97706; padding-left: 8px; }
+.internal-link { color: #b45309; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+.internal-link:hover { color: #78350f; text-decoration-thickness: 2px; }
+@media (max-width: 700px) { .two-columns { flex-direction: column; } }
+@media (max-width: 480px) {
+    body { padding: 16px; }
+    .report-container { box-shadow: none; padding: 20px; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+    .toc-container { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); }
+    .toc-list { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .toc-list.expanded { max-height: 500px; overflow-y: auto; }
+}
+</style>
+</head>
+<body>
+<div class="doc-brand-mark">汉末废柴堆 · 文心雕文龙</div>
+<div class="report-container">
+
+<nav class="toc-container">
+  <div class="toc-header"><span class="toc-title">目录</span><button class="toc-toggle" type="button" id="tocBtn">展开 / 收起</button></div>
+  <ul class="toc-list" id="tocList">
+    <li class="toc-item"><a class="toc-link" href="#s1">一、文档信息</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s2">二、班底与剧目</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s3">三、第一层·编排记录</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s4">四、第二层·排练记录</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s5">五、第三层·正式表演</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s6">六、知识点落位与有效性校验</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s7">七、原创清单</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s8">八、能力信号与证据</a></li>
+    <li class="toc-item"><a class="toc-link" href="#s9">九、教师复核</a></li>
+  </ul>
+</nav>
+
+<h1>演出档案 · 戏剧创作<br><small style="font-size:1rem;font-weight:400;color:#8a7355;">券16 · 《我才不用》</small></h1>
+
+<h3>执行要点｜产出物清单</h3>
+<ul>
+  <li>《演出档案》一份（标准复盘文档，含三层记录、知识点有效性校验、原创清单、能力信号表、教师复核栏）</li>
+</ul>
+
+<div class="metric-grid">
+  <div class="metric-card"><span class="metric-value">3</span><span class="metric-label">幕次</span></div>
+  <div class="metric-card"><span class="metric-value">3</span><span class="metric-label">排练轮</span></div>
+  <div class="metric-card"><span class="metric-value">3/3</span><span class="metric-label">知识点有效</span></div>
+  <div class="metric-card"><span class="metric-value">4</span><span class="metric-label">原创包袱</span></div>
+</div>
+
+<h2 id="s1">一、文档信息</h2>
+<div class="table-wrapper">
+<table>
+<tr><th>字段</th><th>内容</th></tr>
+<tr><td>课程名</td><td>人工智能通识（大学一年级）</td></tr>
+<tr><td>单元编号</td><td>券16</td></tr>
+<tr><td>单元名</td><td>U10 · 拥抱而非抵触</td></tr>
+<tr><td>学习方式</td><td>戏剧创作（包袱请就位）</td></tr>
+<tr><td>起止时间</td><td>起：2026-12-07 23:07 / 止：2026-12-07 23:22</td></tr>
+<tr><td>学习次序</td><td>本单元第 2 次学习</td></tr>
+</table>
+</div>
+
+<h2 id="s2">二、班底与剧目</h2>
+<div class="table-wrapper">
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>剧名</td><td>《我才不用》</td></tr>
+<tr><td>场景</td><td>宿舍（深夜两场＋白天一场）</td></tr>
+<tr><td>导演 / 编剧</td><td>司马师（子元）/ 杨修（德祖）</td></tr>
+<tr><td>演员表</td><td>阿飞 — 张飞 饰 — 嘴硬却偷偷试的新生；阿娇 — 郭嘉 饰 — 爱炫耀的室友；阿斗 — 刘禅 饰 — 旁观室友；AI — 貂蝉 饰 — 手机里的声音</td></tr>
+<tr><td>是否借调团队</td><td>是（核心决策、研发与算法、文档写作、媒体设计、课程规划、市场与增长、用户体验、拍摄与表演、人力资源、支持与赋能、实习生——十一支团队全员在席）</td></tr>
+<tr><td>用户兴趣偏好</td><td>夸张式表演＋反差萌嘴硬心软：主角嘴硬、肢体夸张出卖他；AI 声音礼貌到认真，反差出笑点</td></tr>
+<tr><td>预计时长 / 场次</td><td>3–4 分钟 / 三幕</td></tr>
+<tr><td>覆盖知识点</td><td>① 怕被取代＝反复藏手机；② 不会评判人＝第一次敢问笨问题；③ 当搭子＝主动拉 AI 准备展示</td></tr>
+</table>
+</div>
+
+<h2 id="s3">三、第一层·编排记录</h2>
+<pre><code>【包袱请就位·编排现场】
+时间：2026年12月7日
+剧本：《我才不用》
+
+【司马师】：（沉默三秒）各部门准备。三幕，一幕一个知识点，不许串。
+【杨修】：（笑出声）这个包袱，观众三秒后笑。我排三翻——反扣、塞抽屉、压本书，翻翻升级。
+【羊祜】（守门）："怕被取代"必须用藏的动作演，不许念一句"我怕被取代"就糊弄。
+
+【心法库检索·三翻四抖（郭德纲）】
+理论：铺垫三次形成预期，第四次打破。
+案例：取"反复做同一件事、一次比一次夸张"的思路，不取桥段。
+【重要提示】仅供参考，请勿照搬——悟其神，忘其形。
+
+【用户插话】用户：大家看好自己的人设，别跑偏了，换个轻松愉快点的模式，嗨起来。
+【司马师】：人设不动，气氛松绑。笑点长在知识点上，谁跑偏我喊卡。</code></pre>
+
+<p><strong>结构决策</strong>：本剧三幕递进——① 怕被取代 → ② 不会评判人 → ③ 当搭子。包袱共 3 处，分布在第一、二、三幕各一处；每一处都长在知识点上，没有旁枝笑点。用户点头进排练层。</p>
+
+<h2 id="s4">四、第二层·排练记录</h2>
+<pre><code>【包袱请就位·排练现场】
+
+—— 第一轮 · 第一幕 ——
+【张飞】：（扣手机）俺才不用那玩意儿。（塞抽屉）俺自己写。（压书）书！压书呢！
+【司马师】：卡。翼德，第三次压书眼神飘了——你在偷看郭嘉有没有发现。别看。
+【杨修】：我冒出个现挂：补一句"俺这是压惊"。压书、压惊，谐音。
+【羊祜】：谐音可以，但"怕被取代"得看见你怕，不能只听见你贫。
+【用户插话】用户：压惊进正片，排下一轮。
+
+—— 第二轮 · 第二幕 ——
+【张飞】：问出来会不会显得俺很蠢？……你别告诉别人啊！
+【貂蝉】：（温柔）不会的，请讲。
+【司马师】：卡。太温柔了，像哄人，不像机器。再来一条。
+【貂蝉】：我可以试试另一种演法吗？（字正腔圆念条款）我不会告诉任何人。请问您想问什么？
+【司马师】：（沉默三秒）过。
+【杨修】："你别告诉别人"和"我不会告诉任何人"中间空一拍，观众才笑得出来。
+【羊祜】：翼德听到回答后肩膀得塌下来，这才叫"敢问了"。
+【用户插话】用户：可以，按这个排第三轮。
+
+—— 第三轮 · 第三幕 ——
+【张飞】：帮我一起准备展示呗。
+【郭嘉】：（愣住）你刚才说"我才不用"来着？
+【刘禅】：（零食掉床）这个……怎么用？
+【司马师】：卡。"俺自己讲"这句要重——这是全剧题眼，搭子不是代笔。
+【张飞】：帮俺把这三页理一理——俺自己讲！
+【司马师】：过。
+【用户插话】用户：好，先演第一幕藏，我这就让演员上场。</code></pre>
+
+<p><strong>本层产生的原创梗</strong>：① "压惊"谐音（杨修想的，用户点头进正片，用在第一幕抖包袱）；② AI 官方念条款腔（貂蝉试出来的，用在第二幕）；③ 零食掉床＋手指停住（排练现场冒出，用在第三幕）。</p>
+
+<h2 id="s5">五、第三层·正式表演</h2>
+<pre><code>【包袱请就位·正式表演】
+
+—— 第一幕 · 藏 ——
+[场景：深夜宿舍，一盏灯。]
+【阿飞】：（反扣手机）俺才不用那玩意儿，俺自己能写。（翻过来确认屏幕灭了，再反扣一次）压……压稳点。
+【郭嘉】：（推门）哟，扣得挺严实。看，自由的味道——我早用了，十分钟搞定。
+【阿飞】：（塞抽屉）俺不用，俺自己写。
+【郭嘉】：那你抽屉里什么响？
+【阿飞】：（压书，指节发白）书！压书呢，俺温习功课！……俺这是压惊。
+（他站起来，退后两步，盯着书塔，像盯着一个会说话的东西。灯暗。）
+
+【技法备注】反扣→塞抽屉→压书：借"三翻四抖"的思路，道具全是宿舍随手能抓的；"压惊"谐音是排练现挂、用户拍板进正片；指节发白＋退后盯书塔：羊祜守门要的"看不见的怕"，纯动作无台词。
+
+—— 第二幕 · 问 ——
+[场景：深夜，两人床熄灯，手机冷光照脸。]
+【阿飞】：（凑近压低声）俺问个事儿，你别笑话俺啊……问出来会不会显得俺很蠢？
+（静场，一拍。他抬头看两张熄灯的床，确认没人醒。）
+【阿飞】：你别告诉别人啊！
+（静场，一拍。）
+【貂蝉（AI 声）】：（念条款）我不会告诉任何人。请问您想问什么？
+（阿飞端着的肩膀慢慢塌下来，长出一口气，往前凑。）
+【阿飞】：（声音松了）那……俺就问了啊。
+
+【技法备注】"你别告诉别人"/"我不会告诉任何人"：借"差势"的思路（预期与实反应的落差），把"不评判人"塞进保密承诺；两处一拍停顿是杨修标的命门；肩膀塌下来是知识点②的动作证据，无一句台词解释。
+
+—— 第三幕 · 拉 ——
+[场景：白天宿舍，桌上摊着展示材料。]
+【阿飞】：（举起手机）那个……帮我一起准备展示呗。
+【郭嘉】：（手指停住）等等，你刚才说"我才不用"来着？
+【刘禅】：（零食掉床）这个……怎么用？
+【阿飞】：（没藏，挠头）俺那是不好意思。现在俺大方了——帮俺把这三页理一理，俺自己讲。
+【貂蝉（AI 声）】：好的。请问展示的主题是什么？
+【阿飞】：（把材料推过去）俺先讲一遍，你听着，哪儿不通你拦俺。
+
+【技法备注】两张愣脸（手指停、零食掉）就是包袱，关掉声音看得出转变；"俺自己讲"是司马师点的题眼——搭子不是代笔；"你听着，哪儿不通你拦俺"呼应券14 的"禁得住提问"。</code></pre>
+
+<h2 id="s6">六、知识点落位与有效性校验</h2>
+<div class="conclusion">有效性的唯一标准：把声音关掉，只看画面，能不能看出这个知识点发生了。三幕均看得出，全部通过。</div>
+<div class="table-wrapper">
+<table>
+<tr><th>知识点</th><th>落在哪一幕</th><th>观众看得出来的行为证据</th><th>只有台词没有行为？</th><th>判定</th></tr>
+<tr><td>① 怕被取代</td><td>第一幕</td><td>反扣→塞抽屉→压书三翻，指节发白、退后两步盯书塔</td><td>否</td><td>有效</td></tr>
+<tr><td>② 不会评判人</td><td>第二幕</td><td>凑近压低声、两处静场、听到回答后肩膀塌下来</td><td>否</td><td>有效</td></tr>
+<tr><td>③ 当搭子</td><td>第三幕</td><td>主动举起手机、郭嘉手指停住、刘禅零食掉床、"俺自己讲"加重</td><td>否</td><td>有效</td></tr>
+</table>
+</div>
+
+<h3>短视频素材包</h3>
+<div class="table-wrapper">
+<table>
+<tr><th>项</th><th>内容</th></tr>
+<tr><td>是否出包</td><td>已出（用户要求）</td></tr>
+<tr><td>档位</td><td>完整档（全片 14 镜）</td></tr>
+<tr><td>交付物</td><td>21.文心雕文龙 短视频素材包 券16.html（独立文件，内容不进本档案）</td></tr>
+</table>
+</div>
+
+<h2 id="s7">七、原创清单</h2>
+<div class="table-wrapper">
+<table>
+<tr><th>序号</th><th>原创内容</th><th>谁提的</th><th>借鉴了什么思路</th><th>哪里是自己的</th></tr>
+<tr><td>1</td><td>"压惊"谐音抖包袱</td><td>杨修提出，用户拍板进正片</td><td>三翻四抖"第四次抖出"</td><td>压书／压惊的谐音错位，道具随手可抓</td></tr>
+<tr><td>2</td><td>AI 官方念条款腔</td><td>貂蝉试演</td><td>差势（预期与实反应落差）</td><td>把保密承诺装进"不评判人"的知识点</td></tr>
+<tr><td>3</td><td>三样道具三次藏</td><td>张飞试戏、司马师指导</td><td>三翻四抖</td><td>反扣／塞抽屉／压书，全是宿舍道具</td></tr>
+<tr><td>4</td><td>零食掉床＋手指停住</td><td>排练现场冒出</td><td>"两张愣脸就是包袱"</td><td>用掉零食的小动作替代台词惊呼</td></tr>
+</table>
+</div>
+
+<h2 id="s8">八、能力信号与证据</h2>
+<div class="table-wrapper">
+<table>
+<tr><th>能力维度</th><th>星级（五星制）</th><th>证据（本文章节 + 原话摘录）</th><th>说明</th></tr>
+<tr><td>概念拆解</td><td>★★★☆☆</td><td>三·用户插话"大家看好自己的人设，别跑偏了"；二·确认三条知识点锚定</td><td>把住人设与知识点的边界；本场以导演决策为主，拆解动作较轻</td></tr>
+<tr><td>逻辑推演</td><td>未观测</td><td>—</td><td>本场未出现推演动作，结构由导演与编剧推进</td></tr>
+<tr><td>表达输出</td><td>★★★☆☆</td><td>四·用户插话"压惊进正片，排下一轮""好，先演第一幕藏，我这就让演员上场"</td><td>指令简洁明确，导演式表达；台词创作由团队承担</td></tr>
+<tr><td>动手验证</td><td>★★★★☆</td><td>四·采纳现挂、三轮逐轮拍板；五·三幕逐幕定稿；六·选完整档、定三模型、逐镜过提示词口径</td><td>现场改戏与试演验收有痕迹，出包时选档与调提示词另计；未亲自走位试戏</td></tr>
+<tr><td>学习韧性</td><td>★★★★☆</td><td>四·三轮排练 + 五·三幕表演全程跟进至定稿，未中途叫停</td><td>逐轮逐幕确认，走到收尾</td></tr>
+<tr><td>知识迁移</td><td>未观测</td><td>—</td><td>本场未现场演练跨场景迁移</td></tr>
+</table>
+</div>
+
+<h2 id="s9">九、教师复核</h2>
+<blockquote>
+复核状态：□ 未复核　□ 已复核通过　□ 已复核调整<br>
+复核人：__________　日期：__________　批注：
+</blockquote>
+<p><strong>提示老师</strong>：本栏须人工填写。<strong>未经复核的文档禁止直接计入成绩。</strong></p>
+
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('tocBtn'), list=document.getElementById('tocList');
+  if(btn&&list){ btn.addEventListener('click',function(){ list.classList.toggle('expanded'); }); }
+  var links=[].slice.call(document.querySelectorAll('.toc-link'));
+  var targets=links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var idx=-1;
+    for(var i=0;i<targets.length;i++){ if(targets[i]&&targets[i].getBoundingClientRect().top<180){ idx=i; } }
+    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+})();
+</script>
+</body>
+</html>

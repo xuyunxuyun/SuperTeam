@@ -1,0 +1,3037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!--
+        **以下版权声明和版本历史为页面一部分，AI优化时请不要省略**
+    -->
+    <!--
+        SPDX-License-Identifier: CC-BY-NC-SA-4.0
+        本文件是"汉末废柴堆 · 超级团队组建系统"的一部分。
+        完整项目受 CC BY-NC-SA 4.0 许可证保护，详见根目录 LICENSE 文件。
+        本项目核心设计思想、架构方案、方法论受 NOTICE 文件独立保护。
+        个人可免费使用，严禁用于商业目的。
+        商业授权请联系：xxuuyyuunn@sina.com
+    -->
+
+    <!--
+
+        **版本历史**
+
+        | 版本号 | 过程节点说明 | 修订人 | 修订日期 | 修订内容 |
+        | :----- | :----------- | :----- | :------- | :------- |
+        | V0.1.0 | 初稿创建     | 徐昀 | 2026-05-20 | 根据用户需求生成 |
+        | V0.1.1 | 样式修复     | 徐昀 | 2026-05-21 | 修复新建顶点/关系样式不一致问题 |
+        | V0.1.2 | 新增状态边框 | 徐昀 | 2026-05-29 | 增加status属性，支持边框颜色映射与管理，鼠标悬停显示所有props属性 |
+        | V0.1.3 | 修复页签重命名 | 徐昀 | 2026-06-02 | 修复双击修改页签名后不立即显示的问题 |
+        | V0.1.4 | 主菜单自动隐藏 | 徐昀 | 2026-08-10 | 主菜单自动隐藏，不占用页面空间 |
+        | V0.1.5 | 物理参数面板 | 徐昀 | 2026-09-16 | 新增右侧物理参数菜单，常用参数可调，高级参数只读折叠 |
+        | V0.1.6 | 稳定性修复 | 徐昀 | 2026-11-26 | 修 status 非字符串导入崩溃；escapeHtml 补引号转义；存储配额与读档失败改为明示；右键菜单不再全局拦截；导入报告重复与悬空条数；边 id 改稳定生成；新增「清除本地存储」（双确认） |
+        | V0.1.7 | 配色体系统一 | 汉末废柴堆 | 2026-12-03 | 建立全项目标准令牌层，CSS色值与状态色收编为令牌，下载名统一中文功能前缀；图谱功能不变 |
+        | V0.1.8 | 容错加固     | 徐昀 | 2026-12-12 | 外链资源增加本地降级，CDN 不可用时自动切换 script/ 本地副本，功能与界面不变 |
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>最后的图谱</title>
+    <script type="text/javascript"
+        src="https://cdn.jsdelivr.net/npm/vis-network@9.1.2/dist/vis-network.min.js" onerror="var s=document.createElement('script');s.src='script/vis-network-9.1.2.min.js';document.head.appendChild(s);">
+    </script>
+    <script type="text/javascript"
+        src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" onerror="var s=document.createElement('script');s.src='script/html2canvas-1.4.1.min.js';document.head.appendChild(s);">
+    </script>
+    <style>
+        /* === 全项目统一标准令牌 V1 === */
+        :root {
+            --bg-primary: #0a0f1c; --bg-secondary: #0f1422;
+            --bg-card: #111827; --bg-elevated: #1a1f2e; --border-color: #2a3452;
+            --accent: #4c9aff; --accent-hover: #3b82f6;
+            --danger: #f56565; --warning: #f59e0b; --success: #48bb78;
+            --text-primary: #e0e0e0; --text-secondary: #9aa9c1; --text-muted: #6b7a8f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            background: var(--bg-primary);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        .tabs-header {
+            background: var(--bg-elevated);
+            padding: 8px 16px 0 16px;
+            display: flex;
+            gap: 4px;
+            align-items: flex-end;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: thin;
+            border-bottom: 1px solid var(--border-color);
+            z-index: 20;
+            flex-shrink: 0;
+        }
+
+        .tabs-header::-webkit-scrollbar {
+            height: 4px;
+            background: transparent;
+        }
+
+        .tab-item {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            padding: 8px 18px;
+            border-radius: 12px 12px 0 0;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            position: relative;
+            margin-bottom: -1px;
+        }
+
+        .tab-item.active {
+            background: var(--bg-secondary);
+            color: white;
+            border-top: 2px solid var(--accent);
+            border-bottom: 1px solid var(--bg-secondary);
+        }
+
+        .tab-name {
+            display: inline-block;
+            cursor: pointer;
+            padding: 0 2px;
+            border-radius: 4px;
+        }
+
+        .tab-name:hover {
+            background: rgba(76, 154, 255, 0.2);
+        }
+
+        .close-tab {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .close-tab:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .add-tab-btn {
+            background: var(--border-color);
+            border: none;
+            color: var(--text-secondary);
+            padding: 6px 18px;
+            border-radius: 20px;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        .add-tab-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tab-name-input {
+            background: var(--border-color);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 12px;
+            color: white;
+            outline: none;
+            width: 100px;
+        }
+
+        /* 菜单容器 - 完全滑出，鼠标在左边缘100px内显示 */
+        .accordion-menu-wrapper {
+            position: fixed;
+            left: 0;
+            top: 70px;
+            z-index: 100;
+            height: calc(100vh - 90px);
+            display: flex;
+            align-items: flex-start;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateX(-100%);
+            /* 完全滑出视野 */;
+        }
+
+        .accordion-menu-wrapper.menu-visible {
+            transform: translateX(0);
+        }
+
+        /* 感应区域 - 鼠标在左边缘100px内触发显示 */
+        .menu-trigger-zone {
+            position: fixed;
+            left: 0;
+            top: 70px;
+            width: 100px;
+            height: calc(100vh - 90px);
+            z-index: 99;
+            background: transparent;
+            pointer-events: none;
+            /* 默认不拦截事件，但hover检测需要 */
+        }
+
+        .menu-trigger-zone.active {
+            pointer-events: none;
+        }
+
+        .accordion-menu {
+            width: 300px;
+            background: rgba(20, 26, 44, 0.95);
+            backdrop-filter: blur(16px);
+            border-radius: 0 20px 20px 0;
+            border: 1px solid rgba(76, 154, 255, 0.4);
+            border-left: none;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        /* 菜单内部滚动 */
+        .accordion-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 12px;
+        }
+
+        .accordion-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .accordion-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .accordion-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 8px;
+        }
+
+        .accordion-item {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .accordion-header {
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 13px;
+            transition: 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .accordion-header:hover {
+            background: rgba(76, 154, 255, 0.15);
+        }
+
+        .accordion-icon {
+            font-size: 12px;
+            transition: transform 0.2s;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .accordion-content.open {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .menu-inner {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .custom-file-label {
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            color: white;
+            padding: 8px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 12px;
+            text-align: center;
+            display: block;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        #fileName {
+            background: var(--bg-primary);
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: 6px;
+        }
+
+        .status-box {
+            background: #0b0f1acc;
+            padding: 8px;
+            border-radius: 16px;
+            font-size: 11px;
+            color: var(--text-primary);
+            text-align: center;
+        }
+
+        button {
+            background: var(--border-color);
+            border: none;
+            color: white;
+            padding: 7px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: var(--accent);
+        }
+
+        .style-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .style-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .style-label {
+            background: var(--bg-primary);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 11px;
+            color: var(--text-primary);
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .style-color-input {
+            width: 50px;
+            height: 28px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            cursor: pointer;
+        }
+
+        .no-styles {
+            color: var(--text-muted);
+            text-align: center;
+            padding: 12px;
+            font-size: 11px;
+        }
+
+        .section-title {
+            color: var(--text-secondary);
+            font-size: 11px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .prop-editor {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .prop-group {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .prop-row {
+            display: flex;
+            margin-bottom: 8px;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .prop-key {
+            width: 70px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .prop-value {
+            flex: 1;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px 8px;
+            color: white;
+            font-size: 11px;
+        }
+
+        input.prop-value {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px 8px;
+            color: white;
+            font-family: monospace;
+        }
+
+        .delete-prop-btn,
+        .delete-vertex-btn,
+        .delete-relation-btn {
+            background: var(--danger);
+            border: none;
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 11px;
+            cursor: pointer;
+            color: white;
+            margin-top: 8px;
+        }
+
+        .delete-vertex-btn:hover,
+        .delete-relation-btn:hover {
+            background: var(--danger);
+        }
+
+        .add-prop-btn {
+            background: var(--success);
+            border: none;
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 10px;
+            cursor: pointer;
+            color: white;
+            margin-top: 8px;
+        }
+
+        .no-selection {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 16px;
+            font-size: 11px;
+        }
+
+        .graph-container {
+            flex: 1;
+            position: relative;
+            background: var(--bg-primary);
+        }
+
+        .status-tip {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4c9affcc;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 11px;
+            color: white;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        .context-menu {
+            position: fixed;
+            background: rgba(30, 35, 55, 0.98);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 6px 0;
+            min-width: 160px;
+            z-index: 1000;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            display: none;
+        }
+
+        .context-menu-item {
+            padding: 8px 16px;
+            font-size: 13px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .context-menu-item:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .context-menu-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 4px 0;
+        }
+
+        /* 悬停提示框样式 */
+        .hover-tooltip {
+            position: fixed;
+            background: rgba(10, 14, 26, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: var(--text-primary);
+            z-index: 2000;
+            pointer-events: none;
+            font-family: 'Segoe UI', monospace;
+            max-width: 400px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            transition: opacity 0.15s ease;
+            line-height: 1.5;
+        }
+
+        .hover-tooltip .tooltip-title {
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .hover-tooltip .tooltip-props {
+            margin-top: 4px;
+        }
+
+        .hover-tooltip .prop-row-tooltip {
+            display: flex;
+            margin: 4px 0;
+            gap: 8px;
+        }
+
+        .hover-tooltip .prop-key-tooltip {
+            color: var(--text-secondary);
+            min-width: 70px;
+        }
+
+        .hover-tooltip .prop-val-tooltip {
+            color: var(--text-primary);
+            word-break: break-word;
+            flex: 1;
+        }
+
+        .hover-tooltip .no-props {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* 显示/隐藏动画 */
+        .accordion-menu-wrapper {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ================= 右侧物理参数菜单 ================= */
+        .physics-menu-wrapper {
+            position: fixed;
+            right: 0;
+            top: 70px;
+            z-index: 100;
+            height: calc(100vh - 90px);
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-end;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateX(100%);
+        }
+
+        .physics-menu-wrapper.menu-visible {
+            transform: translateX(0);
+        }
+
+        .physics-trigger-zone {
+            position: fixed;
+            right: 0;
+            top: 70px;
+            width: 100px;
+            height: calc(100vh - 90px);
+            z-index: 99;
+            background: transparent;
+            pointer-events: none;
+        }
+
+        .physics-menu {
+            width: 300px;
+            background: rgba(20, 26, 44, 0.95);
+            backdrop-filter: blur(16px);
+            border-radius: 20px 0 0 20px;
+            border: 1px solid rgba(76, 154, 255, 0.4);
+            border-right: none;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .phys-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .phys-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .phys-select {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 5px 8px;
+            color: white;
+            font-size: 11px;
+            outline: none;
+            flex: 1;
+            max-width: 170px;
+        }
+
+        .phys-param {
+            margin-bottom: 14px;
+        }
+
+        .phys-param.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .phys-param-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .phys-value {
+            font-family: monospace;
+            font-size: 11px;
+            color: var(--accent);
+            background: var(--bg-primary);
+            padding: 2px 7px;
+            border-radius: 8px;
+            min-width: 46px;
+            text-align: center;
+        }
+
+        .phys-range {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            border-radius: 4px;
+            background: var(--border-color);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .phys-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 0 6px rgba(76, 154, 255, 0.7);
+        }
+
+        .phys-range::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border: none;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+        }
+
+        .phys-hint {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            line-height: 1.35;
+        }
+
+        .phys-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .phys-btns button {
+            flex: 1;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 38px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider-sw {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: var(--border-color);
+            border-radius: 20px;
+            transition: 0.2s;
+        }
+
+        .slider-sw:before {
+            content: "";
+            position: absolute;
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .switch input:checked + .slider-sw {
+            background: var(--accent);
+        }
+
+        .switch input:checked + .slider-sw:before {
+            transform: translateX(18px);
+        }
+
+        .phys-note {
+            font-size: 10px;
+            color: var(--text-muted);
+            background: rgba(76, 154, 255, 0.08);
+            border-left: 2px solid var(--accent);
+            padding: 6px 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            line-height: 1.45;
+        }
+
+        .adv-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .adv-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 8px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 8px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .adv-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            cursor: help;
+        }
+
+        .adv-value {
+            font-family: monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg-primary);
+            padding: 2px 7px;
+            border-radius: 6px;
+            cursor: not-allowed;
+        }
+        .paste-modal-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 16, 0.66);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1200;
+        }
+        .paste-modal-mask.open {
+            display: flex;
+        }
+        .paste-modal {
+            width: min(720px, 90vw);
+            background: var(--bg-elevated);
+            border: 1px solid var(--accent);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+        .paste-modal-title {
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .paste-modal-hint {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        #pasteArea {
+            width: 100%;
+            height: 260px;
+            resize: vertical;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px;
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            outline: none;
+            box-sizing: border-box;
+        }
+        #pasteArea:focus {
+            border-color: var(--accent);
+        }
+        .paste-modal-msg {
+            min-height: 18px;
+            font-size: 11px;
+            color: var(--danger);
+            margin: 8px 0;
+        }
+        .paste-modal-msg.ok {
+            color: var(--success);
+        }
+        .paste-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+    
+        /* === 明暗主题切换（浅色令牌，复用高卢配色体系） === */
+        body.light {
+            --bg-primary: #f0f4fc;
+            --bg-secondary: #e8eef7;
+            --bg-card: #ffffff;
+            --bg-elevated: #f1f5f9;
+            --bg-panel: #f8fafc;
+            --bg-deep: #f0f4fc;
+            --border-color: #cbd5e1;
+            --border-subtle: #cbd5e1;
+            --border-hover: #93c5fd;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --primary-blue: #2563eb;
+            --primary-blue-dark: #1d4ed8;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --warning: #d97706;
+            --accent-danger: #dc2626;
+            --accent-success: #16a34a;
+            --accent-warning: #d97706;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --bg-hover: #e2e8f0;
+            --accent-warn: #d97706;
+            --border-glow: rgba(37, 99, 235, 0.35);
+            --shadow-glow: 0 0 12px rgba(37, 99, 235, 0.15);
+            --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.08);
+            --primary-glow: rgba(37, 99, 235, 0.25);
+        }
+        /* === 浅色主题 · DOM 实际覆盖（全项目统一规则，补齐令牌未落地） === */
+        body.light { color-scheme: light; }
+        body.light button,
+        body.light input,
+        body.light select,
+        body.light textarea {
+            color: var(--text-primary);
+            background: var(--bg-elevated);
+            border-color: var(--border-color);
+        }
+        body.light .panel,
+        body.light .card,
+        body.light .toolbar,
+        body.light .header,
+        body.light .sidebar,
+        body.light .menu,
+        body.light .modal-card,
+        body.light .tabs-header {
+            background: var(--bg-panel) !important;
+            color: var(--text-primary) !important;
+            border-color: var(--border-color) !important;
+        }
+        body.light h1, body.light h2, body.light h3, body.light h4,
+        body.light p, body.light label, body.light li,
+        body.light td, body.light th {
+            color: var(--text-primary);
+        }
+        /* 保护彩色语义元素不被统一色覆盖：节点角标、状态灯、图例色块、标签徽章 */
+        body.light .badge, body.light .legend-color, body.light .status-dot,
+        body.light .swatch, body.light .color-swatch, body.light [style*="color:"] {
+            color: inherit;
+        }
+        /* === 参考西斯廷看板：图谱标签文本 + 左右菜单 + 浮动菜单浅色覆盖 === */
+        body.light .tab-item {
+            background: var(--bg-elevated) !important;
+            color: var(--text-primary) !important;
+        }
+        body.light .tab-item.active {
+            background: var(--bg-secondary) !important;
+            color: var(--text-primary) !important;
+            border-top-color: var(--accent) !important;
+            border-bottom-color: var(--bg-secondary) !important;
+        }
+        body.light .tab-name,
+        body.light .tab-name-input {
+            color: var(--text-primary) !important;
+        }
+        body.light .tab-name-input { background: var(--bg-panel) !important; }
+        body.light .accordion-menu,
+        body.light .physics-menu {
+            background: var(--bg-panel) !important;
+            border-color: var(--border-color) !important;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+        }
+        body.light .context-menu {
+            background: var(--bg-card) !important;
+            border-color: var(--border-color) !important;
+        }
+        body.light .context-menu-item { color: var(--text-primary) !important; }
+        /* 悬停提示框（节点/关系 tooltip）浅色覆盖 */
+        body.light .hover-tooltip {
+            background: var(--bg-card) !important;
+            color: var(--text-primary) !important;
+            border-color: var(--accent) !important;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+        }
+        body.light .hover-tooltip .tooltip-title { color: var(--accent) !important; }
+        body.light .hover-tooltip .prop-key-tooltip { color: var(--text-secondary) !important; }
+        body.light .hover-tooltip .prop-val-tooltip { color: var(--text-primary) !important; }
+        body.light .hover-tooltip .no-props { color: var(--text-muted) !important; }
+        body.light .theme-switch { background: rgba(100,116,139,0.18) !important; }
+        body.light .theme-switch .switch-icon.active { color: #ffffff !important; }
+        body.light a { color: var(--accent); }
+
+        .theme-switch {
+            display: inline-flex; align-items: center; gap: 2px;
+            background: rgba(128,128,128,0.15); border-radius: 40px;
+            padding: 3px; cursor: pointer; vertical-align: middle;
+            border: 1px solid var(--border-color);
+            position: fixed; top: 14px; right: 16px; z-index: 99999;
+        }
+        .theme-switch .switch-icon {
+            font-size: 14px; padding: 2px 9px; border-radius: 40px;
+            line-height: 1.4; user-select: none; transition: background 0.2s;
+        }
+        .theme-switch .switch-icon.active {
+            background: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+        .theme-switch .switch-icon.active { filter: grayscale(0); }
+</style>
+</head>
+
+<body>
+    <div class="tabs-header" id="tabsHeader">
+    <span class="theme-switch" id="themeToggle" title="切换明暗配色"><span class="switch-icon" data-theme="light" title="浅色">☀️</span><span class="switch-icon" data-theme="dark" title="深色">🌙</span></span>
+        <button class="add-tab-btn" id="addTabBtn">+ 新建页签</button>
+    </div>
+    <div id="globalGraphContainer" class="graph-container"></div>
+
+    <!-- 菜单感应区 - 鼠标进入左边缘100px触发显示 -->
+    <div class="menu-trigger-zone" id="menuTriggerZone"></div>
+
+    <!-- 菜单外层包裹 -->
+    <div class="accordion-menu-wrapper" id="accordionMenuWrapper">
+        <div class="accordion-menu" id="accordionMenu">
+            <div class="accordion-scroll">
+                <div class="accordion-item" id="accordionMain">
+                    <div class="accordion-header" data-target="main">
+                        <span>📁 主菜单</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content" id="contentMain">
+                        <div class="menu-inner">
+                            <div>
+                                <label class="custom-file-label" for="jsonInput">📎 追加JSON (当前页签)</label>
+                                <input type="file" id="jsonInput" accept=".json">
+                                <div id="fileName">未选择文件</div>
+                            </div>
+                            <div id="statusMsg" class="status-box">等待操作</div>
+                            
+                            <button id="pasteImportBtn">📋 粘贴导入 JSON</button>
+                            <button id="resetViewBtn">🔄 重置视图</button>
+                            <button id="clearGraphBtn" style="background:#7a3e3e;">🗑️ 清空当前图谱</button>
+                            <button id="clearStorageBtn" style="background:#7a3e3e;">🧹 清除本地存储</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item" id="accordionStyles">
+                    <div class="accordion-header" data-target="styles">
+                        <span>🎨 类型管理器</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content" id="contentStyles">
+                        <div class="menu-inner">
+                            <div id="stylePanelContent" style="max-height: 300px; overflow-y: auto;">
+                                <div class="no-styles">暂无类型数据</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item" id="accordionProps">
+                    <div class="accordion-header" data-target="props">
+                        <span>✏️ 属性修改</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content" id="contentProps">
+                        <div class="menu-inner" id="propsEditorContainer">
+                            <div class="no-selection">点击顶点或关系以编辑属性</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧物理菜单感应区 -->
+    <div class="physics-trigger-zone" id="physicsTriggerZone"></div>
+
+    <!-- 右侧物理菜单 -->
+    <div class="physics-menu-wrapper" id="physicsMenuWrapper">
+        <div class="physics-menu">
+            <div class="accordion-scroll">
+                <div class="accordion-item">
+                    <div class="accordion-header" data-target="physicsMain">
+                        <span>⚙️ 物理参数</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content open" id="contentPhysicsMain">
+                        <div class="menu-inner" id="physicsPanelContent"></div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" data-target="physicsAdvanced">
+                        <span>🔒 高级参数（推荐值·只读）</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content" id="contentPhysicsAdvanced">
+                        <div class="menu-inner" id="physicsAdvancedContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="statusTip" class="status-tip" style="display: none;"></div>
+    <div id="pasteModal" class="paste-modal-mask">
+        <div class="paste-modal">
+            <div class="paste-modal-title">粘贴 JSON 导入</div>
+            <div class="paste-modal-hint">把复制出来的图谱 JSON 贴进来（<code>{"schema":"kg/1.0","meta":{…},"nodes":[…],"edges":[…]}</code>，也兼容只有 <code>{"nodes":[…],"edges":[…]}</code> 的旧格式或直接贴节点数组）。Ctrl+Enter 直接导入，Esc 关闭。导入会追加到当前页签，不会覆盖已有节点。</div>
+            <textarea id="pasteArea" spellcheck="false" placeholder='{"nodes":[{"id":"n1","name":"解方程","label":"方法步骤","status":"","props":{}}],"edges":[]}'></textarea>
+            <div class="paste-modal-msg" id="pasteMsg"></div>
+            <div class="paste-modal-actions">
+                <button id="pasteCancelBtn" style="background:#3a4257;">取消</button>
+                <button id="pasteConfirmBtn">导入到当前页签</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="contextMenu" class="context-menu">
+        <div class="context-menu-item" id="exportDataBtn">📤 导出数据 (JSON)</div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" id="exportImageBtn">📸 导出图片 (PNG)</div>
+    </div>
+
+    <div id="hoverTooltip" class="hover-tooltip" style="display: none;"></div>
+
+    <script>
+        let tabs = [];
+        let activeTabId = null;
+        let nextTabId = 1;
+        let currentSelectedElement = null;
+        let pendingEdgeSource = null;
+        let menuTimeout = null;
+        let isMenuVisible = false;
+
+        const STORAGE_KEY = 'multitab_graphs_v16_statusborder';
+
+        // 顶点填充样式映射 (label -> { background, border })
+        let globalVertexFillStyles = new Map();
+        // 顶点状态边框映射 (status -> borderColor)
+        let globalStatusBorderStyles = new Map();
+        let globalRelationStyles = new Map();
+
+        function initDefaultStyles() {
+            const defaultColors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4", "#FFEAA7", "#DDA0DD", "#F4A261", "#2A9D8F", "#E9C46A", "#9B5DE5"];
+            defaultColors.forEach((c, idx) => {
+                globalVertexFillStyles.set(`类型${idx + 1}`, { background: c, border: shadeColor(c, -30) });
+            });
+            const defaultEdgeColors = ["#7F8C8D", "#95A5A6", "#BDC3C7", "#AAB7B8", "#839192", "#F39C12", "#E67E22"];
+            defaultEdgeColors.forEach((c, idx) => {
+                globalRelationStyles.set(`关系类型${idx + 1}`, c);
+            });
+            // 预置几种状态边框色
+            globalStatusBorderStyles.set("正面", "#2ecc71");
+            globalStatusBorderStyles.set("负面", "#e74c3c");
+            globalStatusBorderStyles.set("中性", "#f39c12");
+            globalStatusBorderStyles.set("示例", "#9b59b6");
+            globalStatusBorderStyles.set("默认", "#95a5a6");
+        }
+        initDefaultStyles();
+
+        /* ================= 物理参数配置 ================= */
+
+        // 高级/危险参数：仅展示推荐值，不开放修改
+        const PHYSICS_ADV = {
+            timestep: 0.5,
+            minVelocity: 0.1,
+            maxVelocity: 50,
+            adaptiveTimestep: true
+        };
+
+        // 各求解器可调参数定义（驱动 UI 自动生成，便于扩展）
+        const SOLVER_INFO = {
+            barnesHut: {
+                label: 'BarnesHut（通用·推荐）',
+                params: {
+                    gravitationalConstant: { label: '斥力强度', min: -10000, max: -200, step: 50, def: -2000, invert: true, hint: '越负斥力越强，节点越分散' },
+                    centralGravity:        { label: '中心引力', min: 0, max: 2,   step: 0.01, def: 0.3,  hint: '越大越向中心聚拢' },
+                    springLength:          { label: '弹簧长度', min: 20, max: 500, step: 5,   def: 95,   hint: '边的理想长度' },
+                    springConstant:        { label: '弹簧刚度', min: 0, max: 0.5, step: 0.01, def: 0.04, hint: '越大边越硬' },
+                    damping:               { label: '阻尼',     min: 0, max: 1,   step: 0.01, def: 0.09, hint: '越大越稳定但移动越慢' },
+                    avoidOverlap:          { label: '防重叠',   min: 0, max: 1,   step: 0.05, def: 0,    hint: '越大节点越不重叠' }
+                }
+            },
+            forceAtlas2Based: {
+                label: 'ForceAtlas2Based（大图/默认）',
+                params: {
+                    gravitationalConstant: { label: '斥力强度', min: -2000, max: -5, step: 5,   def: -100, invert: true, hint: '越负斥力越强' },
+                    centralGravity:        { label: '中心引力', min: 0, max: 1,   step: 0.005, def: 0.01, hint: '将网络拉回中心' },
+                    springLength:          { label: '弹簧长度', min: 20, max: 500, step: 5,   def: 100,  hint: '边的理想长度' },
+                    springConstant:        { label: '弹簧刚度', min: 0, max: 1,   step: 0.01, def: 0.05, hint: '越大边越硬' },
+                    damping:               { label: '阻尼',     min: 0, max: 1,   step: 0.01, def: 0.4,  hint: '越大越稳定' },
+                    avoidOverlap:          { label: '防重叠',   min: 0, max: 1,   step: 0.05, def: 0,    hint: '越大节点越不重叠' }
+                }
+            },
+            repulsion: {
+                label: 'Repulsion（排斥力模型）',
+                params: {
+                    nodeDistance:   { label: '节点间距', min: 10, max: 500, step: 5,   def: 100,  hint: '斥力影响范围' },
+                    centralGravity: { label: '中心引力', min: 0, max: 2,   step: 0.01, def: 0.2,  hint: '' },
+                    springLength:   { label: '弹簧长度', min: 20, max: 500, step: 5,   def: 200,  hint: '' },
+                    springConstant: { label: '弹簧刚度', min: 0, max: 0.5, step: 0.01, def: 0.05, hint: '' },
+                    damping:        { label: '阻尼',     min: 0, max: 1,   step: 0.01, def: 0.09, hint: '' }
+                }
+            },
+            hierarchicalRepulsion: {
+                label: 'HierarchicalRepulsion（分层）',
+                params: {
+                    nodeDistance:   { label: '节点间距', min: 10, max: 500, step: 5,   def: 120,  hint: '' },
+                    centralGravity: { label: '中心引力', min: 0, max: 2,   step: 0.01, def: 0.0,  hint: '' },
+                    springLength:   { label: '弹簧长度', min: 20, max: 500, step: 5,   def: 100,  hint: '' },
+                    springConstant: { label: '弹簧刚度', min: 0, max: 0.5, step: 0.01, def: 0.01, hint: '' },
+                    damping:        { label: '阻尼',     min: 0, max: 1,   step: 0.01, def: 0.09, hint: '' }
+                }
+            }
+        };
+
+        // 高级参数展示列表（只读，便于后续开放）
+        const ADVANCED_PHYSICS_PARAMS = [
+            { label: 'Theta（BH 精度）', value: '0.5',   desc: 'BarnesHut 远近作用力边界，越大越快误差越大' },
+            { label: '时间步长 timestep', value: '0.5',  desc: '过大可能不稳定，过小则移动缓慢' },
+            { label: '最小速度 minVelocity', value: '0.1', desc: '低于此速度模拟停止' },
+            { label: '最大速度 maxVelocity', value: '50', desc: '限制单帧最大位移，防止飞出视野' },
+            { label: '自适应步长 adaptiveTimestep', value: 'true', desc: '稳定化阶段自动调整步长加速收敛' },
+            { label: '稳定化更新间隔 updateInterval', value: '25', desc: '稳定化期间 UI 刷新频率' },
+            { label: '稳定化后自适应 fit', value: 'true', desc: '稳定化完成后自动缩放到可见范围' },
+            { label: '风力 wind', value: '{x: 0, y: 0}', desc: '对非固定节点施加恒定推力，谨慎使用' }
+        ];
+
+        let physicsState = {
+            enabled: true,
+            solver: 'forceAtlas2Based',
+            iterations: 100,
+            params: {}
+        };
+
+        function ensurePhysicsDefaults() {
+            for (const solver in SOLVER_INFO) {
+                if (!physicsState.params[solver]) physicsState.params[solver] = {};
+                for (const key in SOLVER_INFO[solver].params) {
+                    if (typeof physicsState.params[solver][key] !== 'number') {
+                        physicsState.params[solver][key] = SOLVER_INFO[solver].params[key].def;
+                    }
+                }
+            }
+        }
+        ensurePhysicsDefaults();
+
+        function resetPhysicsToDefault() {
+            physicsState.enabled = true;
+            physicsState.solver = 'forceAtlas2Based';
+            physicsState.iterations = 100;
+            physicsState.params = {};
+            ensurePhysicsDefaults();
+        }
+
+        // 生成 vis-network 的 physics 配置对象
+        function buildPhysicsOptions() {
+            const solver = physicsState.solver;
+            const opts = {
+                enabled: physicsState.enabled,
+                solver: solver,
+                timestep: PHYSICS_ADV.timestep,
+                minVelocity: PHYSICS_ADV.minVelocity,
+                maxVelocity: PHYSICS_ADV.maxVelocity,
+                adaptiveTimestep: PHYSICS_ADV.adaptiveTimestep,
+                stabilization: {
+                    enabled: true,
+                    iterations: physicsState.iterations,
+                    updateInterval: 25,
+                    fit: true
+                }
+            };
+            opts[solver] = Object.assign({}, physicsState.params[solver]);
+            return opts;
+        }
+
+        function applyPhysicsToAllTabs() {
+            const opts = buildPhysicsOptions();
+            tabs.forEach(tab => {
+                if (tab.network) tab.network.setOptions({ physics: opts });
+            });
+        }
+
+        function formatNum(n) {
+            if (typeof n !== 'number' || isNaN(n)) return '—';
+            if (Number.isInteger(n)) return String(n);
+            return Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(2);
+        }
+
+        let physDebounceTimer = null;
+        function schedulePhysicsApply() {
+            clearTimeout(physDebounceTimer);
+            physDebounceTimer = setTimeout(() => {
+                applyPhysicsToAllTabs();
+                saveAllToLocal();
+            }, 150);
+        }
+
+        // 主题感知：vis-network 绘制不接受 CSS 变量，用真实色值随主题切换
+        function themeInk() {
+            return document.body.classList.contains('light')
+                ? { ink: '#1e293b', bg: '#f0f4fc', labelBg: 'rgba(255,255,255,0.82)' }
+                : { ink: '#ffffff', bg: '#0a0e1a', labelBg: 'rgba(0,0,0,0.55)' };
+        }
+        function applyThemeToNetworks() {
+            const ink = themeInk();
+            // 重建 vis 容器底色（旧容器是创建时写死的）
+            try {
+                document.querySelectorAll('.vis-network, div[style*="background:#0a0e1a"]').forEach(function (el) {
+                    el.style.background = ink.bg;
+                });
+            } catch (e) {}
+            try {
+                if (typeof tabs !== 'undefined' && Array.isArray(tabs)) {
+                    tabs.forEach(function (tab) {
+                        if (tab.network && typeof tab.network.setOptions === 'function') {
+                            tab.network.setOptions({
+                                nodes: { font: { color: ink.ink, background: ink.labelBg } },
+                                edges: { font: { color: ink.ink } }
+                            });
+                        }
+                    });
+                }
+            } catch (e) {}
+        }
+        function shadeColor(color, percent) {
+            if (!color || !color.startsWith('#')) return '#666666';
+            let R = parseInt(color.substring(1, 3), 16);
+            let G = parseInt(color.substring(3, 5), 16);
+            let B = parseInt(color.substring(5, 7), 16);
+            R = Math.min(255, Math.max(0, R + (R * percent) / 100));
+            G = Math.min(255, Math.max(0, G + (G * percent) / 100));
+            B = Math.min(255, Math.max(0, B + (B * percent) / 100));
+            return `rgb(${Math.round(R)}, ${Math.round(G)}, ${Math.round(B)})`;
+        }
+
+        // 获取顶点完整样式
+        function getVertexStyleByType(typeLabel, statusValue) {
+            if (!typeLabel) typeLabel = "默认";
+            let fillConfig = globalVertexFillStyles.get(typeLabel);
+            if (!fillConfig) {
+                const hash = Math.abs(typeLabel.split('').reduce((a, b) => a + b.charCodeAt(0), 0));
+                const colors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4", "#FFEAA7", "#DDA0DD", "#F4A261", "#2A9D8F", "#E9C46A", "#9B5DE5"];
+                const bg = colors[hash % colors.length];
+                fillConfig = { background: bg, border: shadeColor(bg, -30) };
+                globalVertexFillStyles.set(typeLabel, fillConfig);
+            }
+            let borderColor = fillConfig.border;
+            if (statusValue && String(statusValue).trim() !== "") {
+                const statusKey = String(statusValue).trim();
+                let statusBorder = globalStatusBorderStyles.get(statusKey);
+                if (!statusBorder) {
+                    const hashStat = Math.abs(statusKey.split('').reduce((a, b) => a + b.charCodeAt(0), 0));
+                    const candidates = ["#3498db", "#e67e22", "#1abc9c", "#e84393", "#f1c40f", "#2c3e50"];
+                    statusBorder = candidates[hashStat % candidates.length];
+                    globalStatusBorderStyles.set(statusKey, statusBorder);
+                }
+                borderColor = statusBorder;
+            }
+            return {
+                color: {
+                    background: fillConfig.background,
+                    border: borderColor,
+                    highlight: {
+                        background: shadeColor(fillConfig.background, 20),
+                        border: borderColor
+                    }
+                },
+                shape: 'dot',
+                size: 18,
+                font: {
+                    size: 11,
+                    color: themeInk().ink,
+                    face: 'Segoe UI',
+                    background: themeInk().labelBg,
+                    strokeWidth: 0.5,
+                    align: 'center'
+                },
+                borderWidth: 2.5,
+                shadow: true
+            };
+        }
+
+        function applyVertexStyleToNode(tab, nodeId) {
+            if (!tab.verticesDataSet) return;
+            const node = tab.verticesDataSet.get(nodeId);
+            if (node) {
+                const style = getVertexStyleByType(node.typeLabel || '默认', node.status);
+                tab.verticesDataSet.update({
+                    id: nodeId,
+                    color: style.color,
+                    font: style.font,
+                    size: style.size,
+                    shape: style.shape,
+                    borderWidth: style.borderWidth,
+                    shadow: style.shadow
+                });
+            }
+        }
+
+        function getRelationStyleByType(typeLabel) {
+            if (!typeLabel) typeLabel = "默认关系";
+            let color = globalRelationStyles.get(typeLabel);
+            if (!color) {
+                const hash = Math.abs(typeLabel.split('').reduce((a, b) => a + b.charCodeAt(0), 0));
+                const edgeColors = ["#7F8C8D", "#95A5A6", "#BDC3C7", "#AAB7B8", "#839192", "#F39C12", "#E67E22"];
+                color = edgeColors[hash % edgeColors.length];
+                globalRelationStyles.set(typeLabel, color);
+            }
+            return {
+                width: 3,
+                color: color,
+                highlight: '#FFC857',
+                font: {
+                    size: 14,
+                    align: 'middle',
+                    color: '#fff',
+                    strokeWidth: 0,
+                    background: null
+                },
+                smooth: {
+                    type: 'continuous',
+                    roundness: 0.3
+                },
+                arrows: {
+                    to: {
+                        enabled: true,
+                        scaleFactor: 0.7
+                    }
+                }
+            };
+        }
+
+        function applyRelationStyleToEdge(tab, edgeId) {
+            if (!tab.relationsDataSet) return;
+            const edge = tab.relationsDataSet.get(edgeId);
+            if (edge) {
+                const style = getRelationStyleByType(edge.typeLabel || '默认关系');
+                tab.relationsDataSet.update({
+                    id: edgeId,
+                    color: style.color,
+                    width: style.width,
+                    font: style.font,
+                    smooth: style.smooth,
+                    arrows: style.arrows
+                });
+            }
+        }
+
+        // 获取节点显示名称
+        function getNodeDisplayName(tab, nodeId) {
+            if (!tab.verticesDataSet) return nodeId;
+            const node = tab.verticesDataSet.get(nodeId);
+            if (node && node.displayName) return node.displayName;
+            return nodeId;
+        }
+
+        // 生成悬停提示内容 - 顶点
+        function getVertexTooltipContent(vertex, tab) {
+            let title = `📍 ${escapeHtml(vertex.displayName || vertex.id)}`;
+            if (vertex.typeLabel && vertex.typeLabel !== '默认') {
+                title += ` [${escapeHtml(vertex.typeLabel)}]`;
+            }
+            if (vertex.status) {
+                title += ` (${escapeHtml(vertex.status)})`;
+            }
+
+            let propsHtml = '';
+            const propsObj = vertex.props || {};
+            const propEntries = Object.entries(propsObj);
+            if (propEntries.length === 0) {
+                propsHtml = '<div class="no-props">📭 无属性数据</div>';
+            } else {
+                propsHtml = '<div class="tooltip-props">';
+                for (const [key, val] of propEntries) {
+                    propsHtml += `<div class="prop-row-tooltip">
+                        <span class="prop-key-tooltip">${escapeHtml(key)}:</span>
+                        <span class="prop-val-tooltip">${escapeHtml(String(val))}</span>
+                    </div>`;
+                }
+                propsHtml += '</div>';
+            }
+
+            return `<div class="tooltip-title">${title}</div>${propsHtml}`;
+        }
+
+        // 生成悬停提示内容 - 关系（格式：起点 -> [关系类型] -> 终点）
+        function getEdgeTooltipContent(edge, tab) {
+            const fromName = getNodeDisplayName(tab, edge.from);
+            const toName = getNodeDisplayName(tab, edge.to);
+            const relationType = (edge.typeLabel && edge.typeLabel !== '默认关系') ? edge.typeLabel : '';
+
+            let title;
+            if (relationType) {
+                title = `${escapeHtml(fromName)} → [${escapeHtml(relationType)}] → ${escapeHtml(toName)}`;
+            } else {
+                title = `${escapeHtml(fromName)} → ${escapeHtml(toName)}`;
+            }
+
+            let propsHtml = '';
+            const propsObj = edge.props || {};
+            const propEntries = Object.entries(propsObj);
+            if (propEntries.length === 0) {
+                propsHtml = '<div class="no-props">📭 无属性数据</div>';
+            } else {
+                propsHtml = '<div class="tooltip-props">';
+                for (const [key, val] of propEntries) {
+                    propsHtml += `<div class="prop-row-tooltip">
+                        <span class="prop-key-tooltip">${escapeHtml(key)}:</span>
+                        <span class="prop-val-tooltip">${escapeHtml(String(val))}</span>
+                    </div>`;
+                }
+                propsHtml += '</div>';
+            }
+
+            return `<div class="tooltip-title">${title}</div>${propsHtml}`;
+        }
+
+        // 显示悬停提示
+        function showHoverTooltip(content, mouseX, mouseY) {
+            const tooltip = document.getElementById('hoverTooltip');
+            tooltip.innerHTML = content;
+            tooltip.style.display = 'block';
+
+            // 计算位置，避免超出边界
+            let left = mouseX + 15;
+            let top = mouseY + 15;
+            const rect = tooltip.getBoundingClientRect();
+            if (left + rect.width > window.innerWidth) {
+                left = mouseX - rect.width - 15;
+            }
+            if (top + rect.height > window.innerHeight) {
+                top = mouseY - rect.height - 15;
+            }
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = top + 'px';
+        }
+
+        function hideHoverTooltip() {
+            const tooltip = document.getElementById('hoverTooltip');
+            tooltip.style.display = 'none';
+            tooltip.innerHTML = '';
+        }
+
+        function refreshStylePanel() {
+            const container = document.getElementById('stylePanelContent');
+            if (!container) return;
+            const activeTab = tabs.find(t => t.id === activeTabId);
+            if (!activeTab || !activeTab.verticesDataSet) {
+                container.innerHTML = '<div class="no-styles">暂无类型数据</div>';
+                return;
+            }
+
+            const vertexTypes = new Set();
+            const statusTypes = new Set();
+            activeTab.verticesDataSet.get().forEach(v => {
+                const type = v.typeLabel || '默认';
+                vertexTypes.add(type);
+                if (v.status && String(v.status).trim() !== "") {
+                    statusTypes.add(String(v.status).trim());
+                }
+            });
+            for (let st of globalStatusBorderStyles.keys()) {
+                if (st && st.trim() !== "") statusTypes.add(st);
+            }
+
+            let html = '';
+            if (vertexTypes.size > 0) {
+                html +=
+                    `<div class="section-title">🎨 顶点填充颜色 (Label)</div><div class="style-list">`;
+                for (let type of vertexTypes) {
+                    const config = globalVertexFillStyles.get(type) || { background: '#888888', border: '#666666' };
+                    html += `<div class="style-item" data-style-type="vertex_fill" data-style-name="${escapeHtml(type)}">
+                            <span class="style-label" title="${escapeHtml(type)}">${escapeHtml(type.length > 12 ? type.slice(0, 10) + '...' : type)}</span>
+                            <input type="color" class="style-color-input" value="${config.background}" data-style-type="vertex_fill" data-style-name="${escapeHtml(type)}">
+                         </div>`;
+                }
+                html += `</div>`;
+            }
+            if (statusTypes.size > 0) {
+                if (vertexTypes.size > 0) html += `<div style="height:12px;"></div>`;
+                html += `<div class="section-title">🖌️ 状态边框颜色 (Status)</div><div class="style-list">`;
+                for (let stat of statusTypes) {
+                    const borderColor = globalStatusBorderStyles.get(stat) || "#cccccc";
+                    html += `<div class="style-item" data-style-type="status_border" data-style-name="${escapeHtml(stat)}">
+                            <span class="style-label" title="${escapeHtml(stat)}">${escapeHtml(stat.length > 12 ? stat.slice(0, 10) + '...' : stat)}</span>
+                            <input type="color" class="style-color-input" value="${borderColor}" data-style-type="status_border" data-style-name="${escapeHtml(stat)}">
+                         </div>`;
+                }
+                html += `</div>`;
+            }
+            const relationTypes = new Set();
+            activeTab.relationsDataSet.get().forEach(r => {
+                const type = r.typeLabel || '默认关系';
+                relationTypes.add(type);
+            });
+            if (relationTypes.size > 0) {
+                html += `<div style="height:12px;"></div><div class="section-title">🔗 关系类型颜色</div><div class="style-list">`;
+                for (let type of relationTypes) {
+                    const color = globalRelationStyles.get(type) || '#95a5a6';
+                    html += `<div class="style-item" data-style-type="relation" data-style-name="${escapeHtml(type)}">
+                            <span class="style-label" title="${escapeHtml(type)}">${escapeHtml(type.length > 12 ? type.slice(0, 10) + '...' : type)}</span>
+                            <input type="color" class="style-color-input" value="${color}" data-style-type="relation" data-style-name="${escapeHtml(type)}">
+                         </div>`;
+                }
+                html += `</div>`;
+            }
+            if (html === '') html = '<div class="no-styles">暂无类型数据</div>';
+            container.innerHTML = html;
+
+            container.querySelectorAll('.style-color-input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const styleType = input.dataset.styleType;
+                    const styleName = input.dataset.styleName;
+                    const newColor = input.value;
+                    if (styleType === 'vertex_fill') {
+                        let config = globalVertexFillStyles.get(styleName);
+                        if (!config) config = { background: newColor, border: shadeColor(newColor, -30) };
+                        else config.background = newColor;
+                        config.border = shadeColor(newColor, -30);
+                        globalVertexFillStyles.set(styleName, config);
+                        tabs.forEach(tab => {
+                            if (tab.verticesDataSet) {
+                                const toUpdate = tab.verticesDataSet.get().filter(v => (v.typeLabel || '默认') === styleName);
+                                toUpdate.forEach(v => applyVertexStyleToNode(tab, v.id));
+                            }
+                        });
+                    } else if (styleType === 'status_border') {
+                        globalStatusBorderStyles.set(styleName, newColor);
+                        tabs.forEach(tab => {
+                            if (tab.verticesDataSet) {
+                                const toUpdate = tab.verticesDataSet.get().filter(v => v.status === styleName);
+                                toUpdate.forEach(v => applyVertexStyleToNode(tab, v.id));
+                            }
+                        });
+                    } else if (styleType === 'relation') {
+                        globalRelationStyles.set(styleName, newColor);
+                        tabs.forEach(tab => {
+                            if (tab.relationsDataSet) {
+                                const toUpdate = tab.relationsDataSet.get().filter(r => (r.typeLabel || '默认关系') === styleName);
+                                toUpdate.forEach(r => applyRelationStyleToEdge(tab, r.id));
+                            }
+                        });
+                    }
+                    saveAllToLocal();
+                    showTip(`样式 "${styleName}" 已更新`, 1000);
+                });
+            });
+        }
+
+        // 顶点编辑器
+        function showVertexEditor(tab, vertex) {
+            let html = `<div class="prop-editor">
+                        <div class="prop-group"><div class="section-title" style="margin-bottom:8px;">基础属性</div>
+                            <div class="prop-row"><div class="prop-key">ID</div><input class="prop-value" value="${escapeHtml(vertex.id)}" readonly></div>
+                            <div class="prop-row"><div class="prop-key">名称</div><input class="prop-value" id="editDisplayName" value="${escapeHtml(vertex.displayName || vertex.id)}"></div>
+                            <div class="prop-row"><div class="prop-key">类型(label)</div><input class="prop-value" id="editTypeLabel" value="${escapeHtml(vertex.typeLabel || '默认')}"></div>
+                            <div class="prop-row"><div class="prop-key">状态(status)</div><input class="prop-value" id="editStatus" value="${escapeHtml(vertex.status || '默认')}"></div>
+                        </div>
+                        <div class="prop-group"><div class="section-title" style="margin-bottom:8px;">属性 <button class="add-prop-btn" id="addPropBtn">+ 添加</button></div>`;
+            const propsObj = vertex.props || {};
+            for (const [k, v] of Object.entries(propsObj)) {
+                html += `<div class="prop-row" data-prop-key="${k}">
+                        <input type="text" class="prop-value" style="width:70px;" value="${escapeHtml(k)}" data-prop-type="key">
+                        <input type="text" class="prop-value" value="${escapeHtml(String(v))}" data-prop-type="value">
+                        <button class="delete-prop-btn" data-prop-key="${k}">删</button>
+                     </div>`;
+            }
+            html += `</div>
+                 <button class="delete-vertex-btn" id="deleteVertexBtn" style="width:100%; margin-top:8px;">🗑️ 删除此顶点及所有关联关系</button>
+                 </div>`;
+            openPropsPanelAndShowEditor(html);
+
+            document.getElementById('editDisplayName')?.addEventListener('change', (e) => {
+                const newName = e.target.value.trim();
+                if (newName) {
+                    tab.verticesDataSet.update({ id: vertex.id, displayName: newName, label: newName });
+                    saveAllToLocal();
+                    refreshStylePanel();
+                    const updated = tab.verticesDataSet.get(vertex.id);
+                    if (updated) showVertexEditor(tab, updated);
+                }
+            });
+            document.getElementById('editTypeLabel')?.addEventListener('change', (e) => {
+                const newType = e.target.value.trim();
+                if (newType) {
+                    tab.verticesDataSet.update({ id: vertex.id, typeLabel: newType });
+                    applyVertexStyleToNode(tab, vertex.id);
+                    saveAllToLocal();
+                    refreshStylePanel();
+                    const updated = tab.verticesDataSet.get(vertex.id);
+                    if (updated) showVertexEditor(tab, updated);
+                }
+            });
+            document.getElementById('editStatus')?.addEventListener('change', (e) => {
+                const newStatus = e.target.value.trim();
+                const update = { id: vertex.id, status: newStatus === "" ? undefined : newStatus };
+                tab.verticesDataSet.update(update);
+                applyVertexStyleToNode(tab, vertex.id);
+                saveAllToLocal();
+                refreshStylePanel();
+                const updated = tab.verticesDataSet.get(vertex.id);
+                if (updated) showVertexEditor(tab, updated);
+            });
+            document.getElementById('deleteVertexBtn')?.addEventListener('click', () => {
+                if (confirm(`确定要删除顶点 "${vertex.displayName || vertex.id}" 及其所有关联关系吗？`)) deleteVertexAndRelations(
+                    tab, vertex.id);
+            });
+            const addBtn = document.getElementById('addPropBtn');
+            if (addBtn) addBtn.onclick = () => {
+                const currentProps = { ...(tab.verticesDataSet.get(vertex.id).props || {}) };
+                currentProps[`新属性_${Date.now()}`] = "";
+                tab.verticesDataSet.update({ id: vertex.id, props: currentProps });
+                saveAllToLocal();
+                showVertexEditor(tab, tab.verticesDataSet.get(vertex.id));
+            };
+            bindPropEventsInEditor(tab, vertex.id, 'vertex');
+        }
+
+        function showRelationEditor(tab, relation) {
+            const fromName = getNodeDisplayName(tab, relation.from);
+            const toName = getNodeDisplayName(tab, relation.to);
+            let html = `<div class="prop-editor">
+                        <div class="prop-group"><div class="section-title" style="margin-bottom:8px;">关系基础</div>
+                            <div class="prop-row"><div class="prop-key">起点</div><input class="prop-value" value="${escapeHtml(fromName)}" readonly></div>
+                            <div class="prop-row"><div class="prop-key">终点</div><input class="prop-value" value="${escapeHtml(toName)}" readonly></div>
+                            <div class="prop-row"><div class="prop-key">类型</div><input class="prop-value" id="editRelationType" value="${escapeHtml(relation.typeLabel || '默认关系')}"></div>
+                        </div>
+                        <div class="prop-group"><div class="section-title" style="margin-bottom:8px;">属性 <button class="add-prop-btn" id="addPropBtn">+ 添加</button></div>`;
+            const propsObj = relation.props || {};
+            for (const [k, v] of Object.entries(propsObj)) {
+                html += `<div class="prop-row" data-prop-key="${k}">
+                        <input type="text" class="prop-value" style="width:70px;" value="${escapeHtml(k)}" data-prop-type="key">
+                        <input type="text" class="prop-value" value="${escapeHtml(String(v))}" data-prop-type="value">
+                        <button class="delete-prop-btn" data-prop-key="${k}">删</button>
+                     </div>`;
+            }
+            html += `</div>
+                 <button class="delete-relation-btn" id="deleteRelationBtn" style="width:100%; margin-top:8px;">🗑️ 删除此关系</button>
+                 </div>`;
+            openPropsPanelAndShowEditor(html);
+            document.getElementById('editRelationType')?.addEventListener('change', (e) => {
+                const newType = e.target.value.trim();
+                if (newType) {
+                    tab.relationsDataSet.update({ id: relation.id, typeLabel: newType, label: newType === '默认关系' ? '' :
+                            newType });
+                    applyRelationStyleToEdge(tab, relation.id);
+                    saveAllToLocal();
+                    refreshStylePanel();
+                    const updated = tab.relationsDataSet.get(relation.id);
+                    if (updated) showRelationEditor(tab, updated);
+                }
+            });
+            document.getElementById('deleteRelationBtn')?.addEventListener('click', () => {
+                if (confirm("确定要删除此关系吗？")) deleteRelation(tab, relation.id);
+            });
+            const addBtn = document.getElementById('addPropBtn');
+            if (addBtn) addBtn.onclick = () => {
+                const currentProps = { ...(tab.relationsDataSet.get(relation.id).props || {}) };
+                currentProps[`新属性_${Date.now()}`] = "";
+                tab.relationsDataSet.update({ id: relation.id, props: currentProps });
+                saveAllToLocal();
+                showRelationEditor(tab, tab.relationsDataSet.get(relation.id));
+            };
+            bindPropEventsInEditor(tab, relation.id, 'relation');
+        }
+
+        function bindPropEventsInEditor(tab, id, type) {
+            const container = document.getElementById('propsEditorContainer');
+            if (!container) return;
+            container.querySelectorAll('.prop-row').forEach(row => {
+                const keyInput = row.querySelector('input[data-prop-type="key"]');
+                const valInput = row.querySelector('input[data-prop-type="value"]');
+                const delBtn = row.querySelector('.delete-prop-btn');
+                if (keyInput) {
+                    keyInput.addEventListener('change', () => {
+                        const oldKey = delBtn?.dataset.propKey;
+                        const newKey = keyInput.value.trim();
+                        if (!newKey) return;
+                        const currentProps = { ...(type === 'vertex' ? tab.verticesDataSet.get(id).props : tab
+                                .relationsDataSet.get(id).props) };
+                        const val = currentProps[oldKey];
+                        delete currentProps[oldKey];
+                        currentProps[newKey] = val;
+                        if (type === 'vertex') tab.verticesDataSet.update({ id, props: currentProps });
+                        else tab.relationsDataSet.update({ id, props: currentProps });
+                        saveAllToLocal();
+                        if (type === 'vertex') showVertexEditor(tab, tab.verticesDataSet.get(id));
+                        else showRelationEditor(tab, tab.relationsDataSet.get(id));
+                    });
+                }
+                if (valInput) {
+                    valInput.addEventListener('change', () => {
+                        const key = delBtn?.dataset.propKey;
+                        if (key) {
+                            const currentProps = { ...(type === 'vertex' ? tab.verticesDataSet.get(id).props : tab
+                                    .relationsDataSet.get(id).props) };
+                            currentProps[key] = valInput.value;
+                            if (type === 'vertex') tab.verticesDataSet.update({ id, props: currentProps });
+                            else tab.relationsDataSet.update({ id, props: currentProps });
+                            saveAllToLocal();
+                        }
+                    });
+                }
+                if (delBtn) {
+                    delBtn.onclick = () => {
+                        const key = delBtn.dataset.propKey;
+                        const currentProps = { ...(type === 'vertex' ? tab.verticesDataSet.get(id).props : tab
+                                .relationsDataSet.get(id).props) };
+                        delete currentProps[key];
+                        if (type === 'vertex') tab.verticesDataSet.update({ id, props: currentProps });
+                        else tab.relationsDataSet.update({ id, props: currentProps });
+                        saveAllToLocal();
+                        if (type === 'vertex') showVertexEditor(tab, tab.verticesDataSet.get(id));
+                        else showRelationEditor(tab, tab.relationsDataSet.get(id));
+                    };
+                }
+            });
+        }
+
+        function createVertexAtPosition(tab, x, y) {
+            if (!tab.verticesDataSet) return null;
+            const baseId = `顶点_${Date.now().toString().slice(-6)}_${Math.random().toString(36).substr(2, 4)}`;
+            const baseName = baseId;
+            const typeLabel = "默认";
+            const style = getVertexStyleByType(typeLabel, "");
+            const newVertex = {
+                id: baseId,
+                label: baseName,
+                displayName: baseName,
+                originalName: baseId,
+                typeLabel: typeLabel,
+                status: undefined,
+                props: {},
+                x: x,
+                y: y,
+                color: style.color,
+                font: style.font,
+                size: style.size,
+                shape: style.shape,
+                borderWidth: style.borderWidth,
+                shadow: style.shadow
+            };
+            tab.verticesDataSet.add(newVertex);
+            saveAllToLocal();
+            refreshStylePanel();
+            showTip(`已创建顶点: ${baseName}`);
+            setTimeout(() => { const v = tab.verticesDataSet.get(baseId); if (v) showVertexEditor(tab, v); }, 50);
+            return baseId;
+        }
+
+        function createRelation(tab, fromId, toId) {
+            if (!tab.verticesDataSet || !tab.relationsDataSet) return null;
+            if (fromId === toId) {
+                showTip("不能创建指向自己的关系");
+                return null;
+            }
+            const existing = tab.relationsDataSet.get().some(r => r.from === fromId && r.to === toId);
+            if (existing) {
+                showTip("关系已存在");
+                return null;
+            }
+            const relId = `${fromId}→${toId}_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+            const style = getRelationStyleByType("默认关系");
+            const newRelation = {
+                id: relId,
+                from: fromId,
+                to: toId,
+                typeLabel: "默认关系",
+                label: "",
+                props: {},
+                color: style.color,
+                width: style.width,
+                font: style.font,
+                smooth: style.smooth,
+                arrows: style.arrows
+            };
+            tab.relationsDataSet.add(newRelation);
+            saveAllToLocal();
+            refreshStylePanel();
+            const fromName = getNodeDisplayName(tab, fromId);
+            const toName = getNodeDisplayName(tab, toId);
+            showTip(`已创建关系: ${fromName} → ${toName}`);
+            setTimeout(() => {
+                const r = tab.relationsDataSet.get(relId);
+                if (r) {
+                    currentSelectedElement = { type: 'relation', id: relId, tabId: tab.id };
+                    showRelationEditor(tab, r);
+                }
+            }, 50);
+            return relId;
+        }
+
+        function saveVertexPositions(tab) {
+            if (!tab.network || !tab.verticesDataSet) return;
+            try {
+                const positions = tab.network.getPositions();
+                const vertices = tab.verticesDataSet.get();
+                const updates = [];
+                for (let v of vertices) {
+                    const pos = positions[v.id];
+                    if (pos && (pos.x !== undefined && pos.y !== undefined) && (v.x !== pos.x || v.y !== pos.y)) {
+                        updates.push({ id: v.id, x: pos.x, y: pos.y });
+                    }
+                }
+                if (updates.length) tab.verticesDataSet.update(updates);
+            } catch (e) {}
+        }
+
+        function restoreVertexPositions(tab) {
+            if (!tab.network || !tab.verticesDataSet) return;
+            const withPos = tab.verticesDataSet.get().filter(v => v.x !== undefined && v.y !== undefined);
+            if (!withPos.length) return;
+            const positions = {};
+            withPos.forEach(v => { positions[v.id] = { x: v.x, y: v.y }; });
+            tab.network.moveTo({ positions, animation: false });
+            setTimeout(() => {
+                withPos.forEach(v => tab.verticesDataSet.update({ id: v.id, fixed: false }));
+            }, 300);
+        }
+
+        function createContainer(tabId) {
+            const div = document.createElement('div');
+            div.id = `graph-${tabId}`;
+            div.style.cssText = 'width:100%;height:100%;position:absolute;top:0;left:0;background:var(--bg-primary);';
+            document.getElementById('globalGraphContainer').appendChild(div);
+            return div;
+        }
+
+        function initGraph(tab, verticesArray, relationsArray) {
+            const container = tab.container;
+            const processedVertices = (verticesArray || []).map(v => ({
+                ...v,
+                label: v.displayName || v.id
+            }));
+            const verticesDs = new vis.DataSet(processedVertices);
+            const relationsDs = new vis.DataSet(relationsArray || []);
+            const options = {
+                nodes: {
+                    shape: 'dot',
+                    size: 10,
+                    font: {
+                        size: 18,
+                        color: themeInk().ink,
+                        align: 'center',
+                        background: themeInk().labelBg
+                    },
+                    borderWidth: 2
+                },
+                edges: {
+                    width: 3,
+                    arrows: {
+                        to: true
+                    },
+                    smooth: true,
+                    font: {
+                        size: 14,
+                        align: 'middle',
+                        color: themeInk().ink,
+                        strokeWidth: 0,
+                        background: null
+                    }
+                },
+                physics: buildPhysicsOptions(),
+                interaction: {
+                    dragNodes: true,
+                    dragView: true,
+                    zoomView: true,
+                    hover: true
+                }
+            };
+            const network = new vis.Network(container, { nodes: verticesDs, edges: relationsDs }, options);
+
+            // 应用现有顶点样式
+            verticesDs.get().forEach(v => applyVertexStyleToNode(tab, v.id));
+            relationsDs.get().forEach(r => applyRelationStyleToEdge(tab, r.id));
+
+            // 监听添加事件
+            verticesDs.on('add', (event, properties) => {
+                properties.items.forEach(nodeId => applyVertexStyleToNode(tab, nodeId));
+            });
+            relationsDs.on('add', (event, properties) => {
+                properties.items.forEach(edgeId => applyRelationStyleToEdge(tab, edgeId));
+            });
+
+            network.on("dragEnd", () => {
+                saveVertexPositions(tab);
+                saveAllToLocal();
+            });
+            network.once("stabilizationIterationsDone", () => {
+                restoreVertexPositions(tab);
+                saveAllToLocal();
+            });
+
+            // 悬停显示属性 - 顶点
+            network.on("hoverNode", (params) => {
+                const node = verticesDs.get(params.node);
+                if (node) {
+                    const content = getVertexTooltipContent(node, tab);
+                    showHoverTooltip(content, params.event.clientX, params.event.clientY);
+                }
+            });
+
+            // 悬停显示属性 - 边（显示节点名称）
+            network.on("hoverEdge", (params) => {
+                const edge = relationsDs.get(params.edge);
+                if (edge) {
+                    const content = getEdgeTooltipContent(edge, tab);
+                    showHoverTooltip(content, params.event.clientX, params.event.clientY);
+                }
+            });
+
+            // 离开顶点时隐藏提示
+            network.on("blurNode", () => {
+                hideHoverTooltip();
+            });
+
+            // 离开边时隐藏提示
+            network.on("blurEdge", () => {
+                hideHoverTooltip();
+            });
+
+            // 双击事件
+            network.on("doubleClick", (params) => {
+                if (params.nodes.length === 0 && params.edges.length === 0) {
+                    const pointer = params.pointer.canvas;
+                    createVertexAtPosition(tab, pointer.x, pointer.y);
+                    return;
+                }
+                if (params.nodes.length > 0 && pendingEdgeSource === null) {
+                    pendingEdgeSource = params.nodes[0];
+                    document.body.style.cursor = 'crosshair';
+                    const nodeName = tab.verticesDataSet.get(pendingEdgeSource)?.displayName || pendingEdgeSource;
+                    showTip(`🔗 已选中「${nodeName}」，请单击目标顶点创建关系 (按ESC取消)`, 3000);
+                }
+            });
+
+            // 单击事件
+            network.on("click", (params) => {
+                if (pendingEdgeSource !== null && params.nodes.length > 0) {
+                    const targetId = params.nodes[0];
+                    if (targetId !== pendingEdgeSource) {
+                        createRelation(tab, pendingEdgeSource, targetId);
+                    } else {
+                        showTip("不能创建指向自己的关系", 1500);
+                    }
+                    pendingEdgeSource = null;
+                    document.body.style.cursor = 'default';
+                    return;
+                }
+                if (params.nodes.length) {
+                    const v = verticesDs.get(params.nodes[0]);
+                    if (v) {
+                        currentSelectedElement = { type: 'vertex', id: v.id, tabId: tab.id };
+                        showVertexEditor(tab, v);
+                    }
+                } else if (params.edges.length) {
+                    const r = relationsDs.get(params.edges[0]);
+                    if (r) {
+                        currentSelectedElement = { type: 'relation', id: r.id, tabId: tab.id };
+                        showRelationEditor(tab, r);
+                    }
+                } else {
+                    currentSelectedElement = null;
+                    openPropsPanelAndShowEditor('<div class="no-selection">点击顶点或关系以编辑属性</div>');
+                }
+            });
+
+            // ESC取消关系创建
+            const escHandler = (e) => {
+                if (e.key === 'Escape' && pendingEdgeSource !== null) {
+                    pendingEdgeSource = null;
+                    document.body.style.cursor = 'default';
+                    showTip("已取消关系创建", 1000);
+                }
+            };
+            document.addEventListener('keydown', escHandler);
+
+            tab.verticesDataSet = verticesDs;
+            tab.relationsDataSet = relationsDs;
+            tab.network = network;
+            return network;
+        }
+
+        /* ===== kg/1.0 schema 对齐层：只做规范化与校验，不改既有解析逻辑 =====
+           契约事实源见 plugins_莱昂差不多.md 第八章 8.3.5；此处仅做兼容实现。
+           - schema 缺省视为 "kg/1.0"；非 kg/1.0 版本给出提示但按同构结构尽力解析
+           - props 值限 string/number/boolean、不嵌套（嵌套键用 父.子 展平）
+           - 边缺省 label "默认关系"；节点缺省 name 回退 id、label "默认"、status ""
+        */
+        const KG_SCHEMA_ID = 'kg/1.0';
+        function normalizeKG(raw) {
+            const warnings = [];
+            let data = raw;
+            if (Array.isArray(data)) data = { nodes: data, edges: [] };
+            if (!data || typeof data !== 'object') throw new Error('图谱根节点必须是对象或节点数组');
+            const schema = typeof data.schema === 'string' && data.schema ? data.schema : KG_SCHEMA_ID;
+            if (schema !== KG_SCHEMA_ID) warnings.push(`schema ${schema} 非 ${KG_SCHEMA_ID}，按同构结构尽力解析`);
+            const meta = (data.meta && typeof data.meta === 'object') ? data.meta : null;
+            if (!Array.isArray(data.nodes)) throw new Error('缺少 nodes 数组（形如 {"nodes":[…],"edges":[…]}）');
+            const edges = Array.isArray(data.edges) ? data.edges : [];
+            const flatProps = (p) => {
+                const out = {};
+                if (!p || typeof p !== 'object' || Array.isArray(p)) return out;
+                const walk = (obj, prefix) => {
+                    for (const k of Object.keys(obj)) {
+                        const key = prefix ? `${prefix}.${k}` : k;
+                        const v = obj[k];
+                        if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, key);
+                        else if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') out[key] = v;
+                        else warnings.push(`props.${key} 类型非法已忽略`);
+                    }
+                };
+                walk(p, '');
+                return out;
+            };
+            const nodes = data.nodes.map(n => {
+                if (!n || typeof n !== 'object') return n;
+                const id = n.id === null || n.id === undefined ? '' : String(n.id);
+                return {
+                    ...n,
+                    id,
+                    name: n.name === undefined || n.name === null || n.name === '' ? id : String(n.name),
+                    label: n.label === undefined || n.label === null || n.label === '' ? '默认' : String(n.label),
+                    status: n.status === undefined || n.status === null ? '' : String(n.status),
+                    props: flatProps(n.props)
+                };
+            });
+            const normEdges = edges.map(e => {
+                if (!e || typeof e !== 'object') return e;
+                return {
+                    ...e,
+                    label: e.label === undefined || e.label === null || e.label === '' ? '默认关系' : String(e.label),
+                    props: flatProps(e.props)
+                };
+            });
+            if (nodes.length > 500) warnings.push(`节点 ${nodes.length} 个，超过 500 建议上限`);
+            return { data: { ...data, schema, meta, nodes, edges: normEdges }, meta, warnings, schema };
+        }
+
+        function appendJSON(tab, jsonData, fileName) {
+            if (!tab.verticesDataSet) return;
+            if (jsonData.meta && typeof jsonData.meta === 'object') tab._kgMeta = jsonData.meta;
+            const newVertices = jsonData.nodes || [];
+            const newRelations = jsonData.edges || [];
+            const existNames = new Set(tab.verticesDataSet.get().map(v => v.id));
+            const verticesToAdd = [];
+            let skippedNodes = 0;
+            for (const raw of newVertices) {
+                if (!raw || typeof raw !== 'object') { skippedNodes++; continue; }
+                const vid = raw.id === null || raw.id === undefined ? '' : String(raw.id);
+                if (!vid || existNames.has(vid)) { skippedNodes++; continue; }
+                const displayName = String(raw.name || vid);
+                const typeLabel = String(raw.label || '默认');
+                const statusText = (raw.status === null || raw.status === undefined) ? '' : String(raw.status).trim();
+                const statusVal = statusText !== "" ? statusText : undefined;
+                const style = getVertexStyleByType(typeLabel, statusVal);
+                verticesToAdd.push({
+                    id: vid,
+                    label: displayName,
+                    displayName: displayName,
+                    originalName: vid,
+                    typeLabel: typeLabel,
+                    status: statusVal,
+                    props: (raw.props && typeof raw.props === 'object') ? raw.props : {},
+                    x: undefined,
+                    y: undefined,
+                    color: style.color,
+                    font: style.font,
+                    size: style.size,
+                    shape: style.shape,
+                    borderWidth: style.borderWidth,
+                    shadow: style.shadow
+                });
+                existNames.add(vid);
+            }
+            const relationsToAdd = [];
+            const existRels = new Set(tab.relationsDataSet.get().map(r => `${r.from}|${r.to}|${r.typeLabel || ''}`));
+            let danglingEdges = 0, dupEdges = 0;
+            for (const raw of newRelations) {
+                if (!raw || typeof raw !== 'object' || !raw.from || !raw.to) { danglingEdges++; continue; }
+                if (!existNames.has(String(raw.from)) || !existNames.has(String(raw.to))) { danglingEdges++; continue; }
+                const relType = String(raw.label || '默认关系');
+                const key = `${raw.from}|${raw.to}|${relType}`;
+                if (existRels.has(key)) { dupEdges++; continue; }
+                const style = getRelationStyleByType(relType);
+                relationsToAdd.push({
+                    id: `${raw.from}->${raw.to}#${relType}`,
+                    from: String(raw.from),
+                    to: String(raw.to),
+                    typeLabel: relType,
+                    label: relType === '默认关系' ? '' : relType,
+                    props: (raw.props && typeof raw.props === 'object') ? raw.props : {},
+                    color: style.color,
+                    width: style.width,
+                    font: style.font,
+                    smooth: style.smooth,
+                    arrows: style.arrows
+                });
+                existRels.add(key);
+            }
+            if (verticesToAdd.length) tab.verticesDataSet.add(verticesToAdd);
+            if (relationsToAdd.length) tab.relationsDataSet.add(relationsToAdd);
+            if (tab.network) setTimeout(() => tab.network.fit({ animation: true }), 200);
+            let report = `✅ 追加 ${verticesToAdd.length} 顶点，${relationsToAdd.length} 关系`;
+            const skipped = [];
+            if (skippedNodes) skipped.push(`${skippedNodes} 个空 id／重复 id 已跳过`);
+            if (danglingEdges) skipped.push(`${danglingEdges} 条边因端点不存在已跳过`);
+            if (dupEdges) skipped.push(`${dupEdges} 条重复边已跳过`);
+            if (skipped.length) report += `（${skipped.join('；')}）`;
+            document.getElementById('statusMsg').innerText = report;
+            document.getElementById('fileName').innerText = fileName;
+            saveAllToLocal();
+            refreshStylePanel();
+        }
+
+        function deleteVertexAndRelations(tab, vertexId) {
+            if (!tab.verticesDataSet) return;
+            const related = tab.relationsDataSet.get().filter(r => r.from === vertexId || r.to === vertexId);
+            if (related.length) tab.relationsDataSet.remove(related.map(r => r.id));
+            tab.verticesDataSet.remove(vertexId);
+            saveAllToLocal();
+            refreshStylePanel();
+            if (currentSelectedElement && currentSelectedElement.id === vertexId) {
+                currentSelectedElement = null;
+                openPropsPanelAndShowEditor('<div class="no-selection">点击顶点或关系以编辑属性</div>');
+            }
+            showTip(`已删除顶点及 ${related.length} 条关联关系`);
+        }
+
+        function deleteRelation(tab, relationId) {
+            if (!tab.relationsDataSet) return;
+            tab.relationsDataSet.remove(relationId);
+            saveAllToLocal();
+            refreshStylePanel();
+            if (currentSelectedElement && currentSelectedElement.id === relationId) {
+                currentSelectedElement = null;
+                openPropsPanelAndShowEditor('<div class="no-selection">点击顶点或关系以编辑属性</div>');
+            }
+            showTip("已删除关系");
+        }
+
+        function clearTab(tab) {
+            if (!tab.verticesDataSet) return;
+            const vids = tab.verticesDataSet.get().map(v => v.id);
+            const rids = tab.relationsDataSet.get().map(r => r.id);
+            if (vids.length) tab.verticesDataSet.remove(vids);
+            if (rids.length) tab.relationsDataSet.remove(rids);
+            if (tab.network) tab.network.fit({ animation: true });
+            saveAllToLocal();
+            currentSelectedElement = null;
+            openPropsPanelAndShowEditor('<div class="no-selection">点击顶点或关系以编辑属性</div>');
+            refreshStylePanel();
+            showTip("已清空当前图谱");
+        }
+
+        function switchTab(tabId) {
+            if (activeTabId === tabId) return;
+            pendingEdgeSource = null;
+            document.body.style.cursor = 'default';
+            hideHoverTooltip();
+            const old = tabs.find(t => t.id === activeTabId);
+            if (old && old.network) saveVertexPositions(old);
+            tabs.forEach(t => {
+                if (t.container) t.container.style.display = 'none';
+            });
+            const target = tabs.find(t => t.id === tabId);
+            if (target) {
+                target.container.style.display = 'block';
+                activeTabId = tabId;
+                document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+                const tabBtn = document.querySelector(`.tab-item[data-tab-id='${tabId}']`);
+                if (tabBtn) tabBtn.classList.add('active');
+                if (target.network) setTimeout(() => target.network.fit({ animation: true, duration: 200 }), 100);
+                currentSelectedElement = null;
+                openPropsPanelAndShowEditor('<div class="no-selection">点击顶点或关系以编辑属性</div>');
+                refreshStylePanel();
+                saveAllToLocal();
+            }
+        }
+
+        function createNewTab(name = null) {
+            const id = nextTabId++;
+            const tabName = name || `图谱${id}`;
+            const container = createContainer(id);
+            const tab = { id, name: tabName, container, verticesDataSet: null, relationsDataSet: null, network: null };
+            tabs.push(tab);
+            initGraph(tab, [], []);
+            addTabButton(id, tabName);
+            switchTab(id);
+            saveAllToLocal();
+            refreshStylePanel();
+            return tab;
+        }
+
+        function addTabButton(tabId, tabName) {
+            const header = document.getElementById('tabsHeader');
+            const addBtn = document.getElementById('addTabBtn');
+            const div = document.createElement('div');
+            div.className = 'tab-item';
+            div.setAttribute('data-tab-id', tabId);
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'tab-name';
+            nameSpan.innerText = tabName;
+
+            const closeSpan = document.createElement('span');
+            closeSpan.className = 'close-tab';
+            closeSpan.innerText = '✕';
+            closeSpan.setAttribute('data-tab-id', tabId);
+
+            div.appendChild(nameSpan);
+            div.appendChild(closeSpan);
+
+            // 修复：双击编辑页签名 - 修复不立即显示的问题
+            nameSpan.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                const oldName = nameSpan.innerText;
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = oldName;
+                input.className = 'tab-name-input';
+
+                // 隐藏原文字，显示输入框
+                nameSpan.style.display = 'none';
+                nameSpan.parentNode.insertBefore(input, nameSpan);
+                input.focus();
+
+                const saveRename = () => {
+                    let newName = input.value.trim();
+                    if (!newName) newName = oldName;
+                    if (newName !== oldName) {
+                        renameTab(tabId, newName);
+                    } else {
+                        // 名称没变，恢复原文字
+                        nameSpan.innerText = oldName;
+                    }
+                    // 确保显示文字，移除输入框
+                    nameSpan.style.display = 'inline-block';
+                    input.remove();
+                };
+
+                input.addEventListener('blur', saveRename);
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') saveRename();
+                });
+            });
+
+            div.addEventListener('click', (e) => {
+                if (e.target.classList.contains('close-tab')) {
+                    e.stopPropagation();
+                    closeTab(tabId);
+                } else if (!e.target.classList.contains('tab-name-input')) {
+                    switchTab(tabId);
+                }
+            });
+            header.insertBefore(div, addBtn);
+        }
+
+        function closeTab(tabId) {
+            const tab = tabs.find(t => t.id === tabId);
+            if (!tab) return;
+
+            if (tab.verticesDataSet && (tab.verticesDataSet.length > 0 || tab.relationsDataSet.length > 0)) {
+                showTip(`页签 "${tab.name}" 包含数据，请先清空后再关闭`, 2500);
+                return;
+            }
+
+            if (tabs.length <= 1) {
+                showTip("至少保留一个页签", 1500);
+                return;
+            }
+
+            const idx = tabs.findIndex(t => t.id === tabId);
+            if (idx === -1) return;
+
+            if (tab.network) {
+                tab.network.destroy();
+                tab.network = null;
+            }
+            if (tab.container) tab.container.remove();
+            tabs.splice(idx, 1);
+            document.querySelector(`.tab-item[data-tab-id='${tabId}']`).remove();
+            if (activeTabId === tabId) switchTab(tabs[0].id);
+            saveAllToLocal();
+            refreshStylePanel();
+            showTip(`页签 "${tab.name}" 已关闭`, 1000);
+        }
+
+        function renameTab(tabId, newName) {
+            const tab = tabs.find(t => t.id === tabId);
+            if (!tab) return;
+            tab.name = newName;
+            const tabElement = document.querySelector(`.tab-item[data-tab-id='${tabId}'] .tab-name`);
+            if (tabElement) {
+                tabElement.innerText = newName;
+            }
+            saveAllToLocal();
+            showTip(`页签已改名为: ${newName}`, 1000);
+        }
+
+        let storageWarned = false;
+
+        function saveAllToLocal() {
+            try {
+                const data = tabs.map(tab => {
+                    const vertices = tab.verticesDataSet ? tab.verticesDataSet.get() : [];
+                    const relations = tab.relationsDataSet ? tab.relationsDataSet.get() : [];
+                    return { id: tab.id, name: tab.name, vertices, relations };
+                });
+                const styleData = {
+                    vertexFillStyles: Array.from(globalVertexFillStyles.entries()),
+                    statusBorderStyles: Array.from(globalStatusBorderStyles.entries()),
+                    relationStyles: Array.from(globalRelationStyles.entries())
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    tabs: data,
+                    styles: styleData,
+                    physics: physicsState,
+                    activeTabId
+                }));
+                storageWarned = false;
+            } catch (err) {
+                console.warn('saveAllToLocal failed:', err);
+                if (!storageWarned) {
+                    storageWarned = true;
+                    showTip('⚠️ 本地存储写不进去（可能已满），本次改动没能保存。请先右键导出 JSON 备份，再用「清除本地存储」腾空间。', 7000);
+                }
+            }
+        }
+
+        function loadFromLocal() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) { createNewTab("默认图谱");
+                refreshStylePanel(); return; }
+            try {
+                const saved = JSON.parse(raw);
+                if (saved.styles) {
+                    globalVertexFillStyles.clear();
+                    globalStatusBorderStyles.clear();
+                    globalRelationStyles.clear();
+                    saved.styles.vertexFillStyles?.forEach(([k, v]) => globalVertexFillStyles.set(k, v));
+                    saved.styles.statusBorderStyles?.forEach(([k, v]) => globalStatusBorderStyles.set(k, v));
+                    saved.styles.relationStyles?.forEach(([k, v]) => globalRelationStyles.set(k, v));
+                }
+                if (saved.physics) {
+                    physicsState.enabled = typeof saved.physics.enabled === 'boolean' ? saved.physics.enabled : true;
+                    physicsState.solver = saved.physics.solver || 'forceAtlas2Based';
+                    physicsState.iterations = typeof saved.physics.iterations === 'number' ? saved.physics.iterations : 100;
+                    physicsState.params = saved.physics.params || {};
+                    ensurePhysicsDefaults();
+                }
+                const savedTabs = saved.tabs || [];
+                const container = document.getElementById('globalGraphContainer');
+                while (container.firstChild) container.removeChild(container.firstChild);
+                document.querySelectorAll('.tab-item:not(#addTabBtn)').forEach(el => el.remove());
+                tabs = [];
+                nextTabId = Math.max(...savedTabs.map(t => t.id), 0) + 1;
+                for (const s of savedTabs) {
+                    const containerDiv = createContainer(s.id);
+                    const tab = { id: s.id, name: s.name, container: containerDiv, verticesDataSet: null,
+                        relationsDataSet: null, network: null };
+                    tabs.push(tab);
+                    initGraph(tab, s.vertices || [], s.relations || []);
+                    addTabButton(s.id, s.name);
+                }
+                const savedActive = saved.activeTabId;
+                if (savedActive && tabs.find(t => t.id == savedActive)) switchTab(parseInt(savedActive));
+                else if (tabs.length) switchTab(tabs[0].id);
+                refreshStylePanel();
+            } catch (e) {
+                console.error('loadFromLocal failed:', e);
+                showTip('⚠️ 本地存档读不出来（可能损坏或格式过旧），已新建空白页签。原存档没有被删除，仍可用「清除本地存储」清掉。', 7000);
+                createNewTab("恢复图谱");
+                refreshStylePanel();
+            }
+        }
+
+        function exportCurrentTabData() {
+            const tab = tabs.find(t => t.id === activeTabId);
+            if (!tab || !tab.verticesDataSet) {
+                showTip("没有可导出的数据");
+                return;
+            }
+            const vertices = tab.verticesDataSet.get().map(v => ({
+                id: v.id,
+                name: v.displayName || v.id,
+                label: v.typeLabel || "默认",
+                status: v.status || "",
+                props: v.props || {}
+            }));
+            const edges = tab.relationsDataSet.get().map(r => ({
+                from: r.from,
+                to: r.to,
+                label: r.typeLabel || "默认关系",
+                props: r.props || {}
+            }));
+            const prevMeta = (tab._kgMeta && typeof tab._kgMeta === 'object') ? tab._kgMeta : {};
+            const meta = {
+                title: prevMeta.title || tab.name,
+                source: prevMeta.source || fileName || '画布导出',
+                createdAt: new Date().toISOString(),
+                generator: '最后的图谱 V0.1.7（' + KG_SCHEMA_ID + '）',
+                nodeCount: vertices.length,
+                edgeCount: edges.length
+            };
+            const jsonStr = JSON.stringify({ schema: KG_SCHEMA_ID, meta, nodes: vertices, edges }, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `最后的图谱_${tab.name}_${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showTip(`已导出 ${vertices.length} 个顶点, ${edges.length} 条关系 (含status字段)`);
+        }
+
+        async function exportCurrentCanvasAsImage() {
+            const tab = tabs.find(t => t.id === activeTabId);
+            if (!tab || !tab.container) {
+                showTip("没有可导出的画布");
+                return;
+            }
+            const menuWrapper = document.getElementById('accordionMenuWrapper');
+            const physicsWrapper = document.getElementById('physicsMenuWrapper');
+            const tip = document.getElementById('statusTip');
+            const originalMenuTransform = menuWrapper.style.transform;
+            const originalPhysicsTransform = physicsWrapper.style.transform;
+            const originalTipOpacity = tip.style.opacity;
+            // 隐藏菜单（移出视野）
+            menuWrapper.style.transform = 'translateX(-100%)';
+            physicsWrapper.style.transform = 'translateX(100%)';
+            tip.style.opacity = '0';
+            try {
+                const canvas = await html2canvas(tab.container, { backgroundColor: '#0a0e1a', scale: 2 });
+                const link = document.createElement('a');
+                link.download = `最后的图谱_${tab.name}_${Date.now()}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                showTip("图片已导出");
+            } catch (err) {
+                showTip("导出图片失败");
+            } finally {
+                menuWrapper.style.transform = originalMenuTransform;
+                physicsWrapper.style.transform = originalPhysicsTransform;
+                tip.style.opacity = originalTipOpacity;
+            }
+        }
+
+        function openPropsPanelAndShowEditor(htmlContent) {
+            const propsContent = document.getElementById('contentProps');
+            const editorContainer = document.getElementById('propsEditorContainer');
+            if (!propsContent || !editorContainer) return;
+            if (!propsContent.classList.contains('open')) {
+                propsContent.classList.add('open');
+            }
+            editorContainer.innerHTML = htmlContent;
+        }
+
+        function showTip(msg, duration = 2000) {
+            const tip = document.getElementById('statusTip');
+            tip.innerText = msg;
+            tip.style.display = 'block';
+            setTimeout(() => { tip.style.display = 'none'; }, duration);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                if (m === '"') return '&quot;';
+                return '&#39;';
+            });
+        }
+
+        function initAccordion() {
+            const headers = document.querySelectorAll('.accordion-header');
+            headers.forEach(header => {
+                header.addEventListener('click', () => {
+                    const targetId = header.dataset.target;
+                    const content = document.getElementById(`content${targetId.charAt(0).toUpperCase() + targetId.slice(1)}`);
+                    const isOpen = content.classList.contains('open');
+                    document.querySelectorAll('.accordion-content').forEach(c => c.classList.remove('open'));
+                    if (!isOpen) content.classList.add('open');
+                });
+            });
+            document.getElementById('contentMain').classList.add('open');
+        }
+
+        // 菜单显示/隐藏控制 - 鼠标在左边缘100px内触发
+        function initMenuTrigger() {
+            const wrapper = document.getElementById('accordionMenuWrapper');
+            const triggerZone = document.getElementById('menuTriggerZone');
+            let hideTimeout = null;
+            let isHovering = false;
+
+            // 鼠标进入感应区
+            triggerZone.addEventListener('mouseenter', () => {
+                isHovering = true;
+                if (hideTimeout) {
+                    clearTimeout(hideTimeout);
+                    hideTimeout = null;
+                }
+                wrapper.classList.add('menu-visible');
+                isMenuVisible = true;
+            });
+
+            // 鼠标离开感应区
+            triggerZone.addEventListener('mouseleave', () => {
+                isHovering = false;
+                // 延迟隐藏，给用户时间移动到菜单上
+                hideTimeout = setTimeout(() => {
+                    // 检查鼠标是否在菜单上
+                    const menuRect = wrapper.getBoundingClientRect();
+                    const mouseX = window.event?.clientX || 0;
+                    const mouseY = window.event?.clientY || 0;
+                    const isOverMenu = mouseX >= menuRect.left && mouseX <= menuRect.right &&
+                        mouseY >= menuRect.top && mouseY <= menuRect.bottom;
+                    if (!isOverMenu && !isHovering) {
+                        wrapper.classList.remove('menu-visible');
+                        isMenuVisible = false;
+                    }
+                    hideTimeout = null;
+                }, 150);
+            });
+
+            // 鼠标在菜单上的悬停
+            wrapper.addEventListener('mouseenter', () => {
+                if (hideTimeout) {
+                    clearTimeout(hideTimeout);
+                    hideTimeout = null;
+                }
+                wrapper.classList.add('menu-visible');
+                isMenuVisible = true;
+            });
+
+            wrapper.addEventListener('mouseleave', (e) => {
+                // 检查是否移动到感应区
+                const rect = triggerZone.getBoundingClientRect();
+                const mouseX = e.clientX;
+                const mouseY = e.clientY;
+                const isOverTrigger = mouseX >= rect.left && mouseX <= rect.right &&
+                    mouseY >= rect.top && mouseY <= rect.bottom;
+                if (!isOverTrigger) {
+                    hideTimeout = setTimeout(() => {
+                        wrapper.classList.remove('menu-visible');
+                        isMenuVisible = false;
+                        hideTimeout = null;
+                    }, 200);
+                }
+            });
+
+            // 全局鼠标移动检测 - 确保感应区始终有效
+            document.addEventListener('mousemove', (e) => {
+                const rect = triggerZone.getBoundingClientRect();
+                const isOverTrigger = e.clientX >= rect.left && e.clientX <= rect.right &&
+                    e.clientY >= rect.top && e.clientY <= rect.bottom;
+
+                if (isOverTrigger && !isMenuVisible) {
+                    wrapper.classList.add('menu-visible');
+                    isMenuVisible = true;
+                    if (hideTimeout) {
+                        clearTimeout(hideTimeout);
+                        hideTimeout = null;
+                    }
+                } else if (!isOverTrigger && isMenuVisible) {
+                    // 检查是否在菜单上
+                    const menuRect = wrapper.getBoundingClientRect();
+                    const isOverMenu = e.clientX >= menuRect.left && e.clientX <= menuRect.right &&
+                        e.clientY >= menuRect.top && e.clientY <= menuRect.bottom;
+                    if (!isOverMenu && !hideTimeout) {
+                        hideTimeout = setTimeout(() => {
+                            wrapper.classList.remove('menu-visible');
+                            isMenuVisible = false;
+                            hideTimeout = null;
+                        }, 300);
+                    }
+                }
+            });
+        }
+
+        /* ================= 物理参数面板渲染 ================= */
+        function renderPhysicsPanel() {
+            const container = document.getElementById('physicsPanelContent');
+            if (!container) return;
+            const solver = physicsState.solver;
+            const info = SOLVER_INFO[solver];
+            const disabledCls = physicsState.enabled ? '' : ' disabled';
+
+            let html = '';
+
+            // 启用开关
+            html += `<div class="phys-row">
+                <span class="phys-label">启用物理模拟</span>
+                <label class="switch">
+                    <input type="checkbox" id="physEnabled" ${physicsState.enabled ? 'checked' : ''}>
+                    <span class="slider-sw"></span>
+                </label>
+            </div>`;
+
+            // 求解器
+            html += `<div class="phys-row">
+                <span class="phys-label">求解器</span>
+                <select id="physSolver" class="phys-select">
+                    ${Object.keys(SOLVER_INFO).map(k =>
+                        `<option value="${k}" ${k === solver ? 'selected' : ''}>${SOLVER_INFO[k].label}</option>`
+                    ).join('')}
+                </select>
+            </div>`;
+
+            // 动态参数
+            for (const [key, def] of Object.entries(info.params)) {
+                const val = physicsState.params[solver][key];
+                const inverted = !!def.invert;
+                const displayVal = inverted ? Math.abs(val) : val;
+                // invert 把负值翻正展示时，min/max 必须同时对调：
+                // 否则斥力强度会得到 min=2000、max=5（min>max），range 滑块直接失效。
+                const min = inverted ? Math.abs(def.max) : def.min;
+                const max = inverted ? Math.abs(def.min) : def.max;
+                html += `<div class="phys-param${disabledCls}">
+                    <div class="phys-param-head">
+                        <span class="phys-label">${def.label}</span>
+                        <span class="phys-value" id="val-${key}">${formatNum(displayVal)}</span>
+                    </div>
+                    <input type="range" class="phys-range"
+                           id="range-${key}"
+                           min="${min}" max="${max}" step="${def.step}" value="${displayVal}"
+                           data-solver="${solver}" data-key="${key}" data-invert="${inverted}">
+                    ${def.hint ? `<div class="phys-hint">${def.hint}</div>` : ''}
+                </div>`;
+            }
+
+            // 稳定化迭代
+            html += `<div class="phys-param${disabledCls}">
+                <div class="phys-param-head">
+                    <span class="phys-label">稳定化迭代次数</span>
+                    <span class="phys-value" id="val-iterations">${physicsState.iterations}</span>
+                </div>
+                <input type="range" class="phys-range" id="range-iterations"
+                       min="0" max="3000" step="50" value="${physicsState.iterations}">
+                <div class="phys-hint">初次布局的收敛迭代数，越大布局越稳定但耗时更久</div>
+            </div>`;
+
+            // 按钮
+            html += `<div class="phys-btns">
+                <button id="physResetBtn">↺ 恢复默认</button>
+                <button id="physApplyBtn" style="background:#2a5a3e;">✓ 重新稳定</button>
+            </div>`;
+
+            container.innerHTML = html;
+            bindPhysicsPanelEvents();
+        }
+
+        function bindPhysicsPanelEvents() {
+            // 启用开关
+            document.getElementById('physEnabled')?.addEventListener('change', (e) => {
+                physicsState.enabled = e.target.checked;
+                applyPhysicsToAllTabs();
+                saveAllToLocal();
+                renderPhysicsPanel();
+            });
+
+            // 求解器切换
+            document.getElementById('physSolver')?.addEventListener('change', (e) => {
+                physicsState.solver = e.target.value;
+                applyPhysicsToAllTabs();
+                saveAllToLocal();
+                renderPhysicsPanel();
+                showTip(`已切换求解器: ${SOLVER_INFO[physicsState.solver].label}`, 1500);
+            });
+
+            // 各可调参数滑块
+            document.querySelectorAll('.phys-range[data-key]').forEach(input => {
+                const key = input.dataset.key;
+                const solver = input.dataset.solver;
+                const inverted = input.dataset.invert === 'true';
+
+                input.addEventListener('input', (e) => {
+                    const raw = parseFloat(e.target.value);
+                    const valEl = document.getElementById(`val-${key}`);
+                    if (valEl) valEl.textContent = formatNum(raw);
+                    physicsState.params[solver][key] = inverted ? -raw : raw;
+                    schedulePhysicsApply();
+                });
+
+                input.addEventListener('change', () => {
+                    applyPhysicsToAllTabs();
+                    saveAllToLocal();
+                });
+            });
+
+            // 迭代次数
+            const iterInput = document.getElementById('range-iterations');
+            if (iterInput) {
+                iterInput.addEventListener('input', (e) => {
+                    physicsState.iterations = parseInt(e.target.value, 10);
+                    const el = document.getElementById('val-iterations');
+                    if (el) el.textContent = e.target.value;
+                    schedulePhysicsApply();
+                });
+                iterInput.addEventListener('change', () => {
+                    applyPhysicsToAllTabs();
+                    saveAllToLocal();
+                });
+            }
+
+            // 恢复默认
+            document.getElementById('physResetBtn')?.addEventListener('click', () => {
+                resetPhysicsToDefault();
+                renderPhysicsPanel();
+                applyPhysicsToAllTabs();
+                saveAllToLocal();
+                showTip('物理参数已恢复默认', 1500);
+            });
+
+            // 重新稳定
+            document.getElementById('physApplyBtn')?.addEventListener('click', () => {
+                const tab = tabs.find(t => t.id === activeTabId);
+                if (tab && tab.network) {
+                    applyPhysicsToAllTabs();
+                    tab.network.stabilize();
+                    showTip('已重新计算布局', 1500);
+                }
+            });
+        }
+
+        function renderAdvancedPanel() {
+            const container = document.getElementById('physicsAdvancedContent');
+            if (!container) return;
+            let html = `<div class="phys-note">以下为当前采用的推荐值，暂不开放修改，将在后续版本中逐步开放。如需调整请联系开发者。</div>`;
+            html += `<div class="adv-list">`;
+            ADVANCED_PHYSICS_PARAMS.forEach(p => {
+                html += `<div class="adv-row">
+                    <span class="adv-label" title="${escapeHtml(p.desc)}">${escapeHtml(p.label)}</span>
+                    <span class="adv-value" title="推荐值（只读）">${escapeHtml(p.value)}</span>
+                </div>`;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        /* ================= 右侧菜单触发 ================= */
+        function initPhysicsMenuTrigger() {
+            const wrapper = document.getElementById('physicsMenuWrapper');
+            const triggerZone = document.getElementById('physicsTriggerZone');
+            let hideTimeout = null;
+            let isVisible = false;
+
+            function show() {
+                if (hideTimeout) { clearTimeout(hideTimeout); hideTimeout = null; }
+                wrapper.classList.add('menu-visible');
+                isVisible = true;
+            }
+
+            function hide(delay) {
+                if (hideTimeout) clearTimeout(hideTimeout);
+                hideTimeout = setTimeout(() => {
+                    wrapper.classList.remove('menu-visible');
+                    isVisible = false;
+                    hideTimeout = null;
+                }, delay);
+            }
+
+            document.addEventListener('mousemove', (e) => {
+                const tRect = triggerZone.getBoundingClientRect();
+                const overTrigger = e.clientX >= tRect.left && e.clientX <= tRect.right &&
+                                    e.clientY >= tRect.top && e.clientY <= tRect.bottom;
+
+                if (overTrigger) {
+                    show();
+                    return;
+                }
+
+                if (isVisible) {
+                    const mRect = wrapper.getBoundingClientRect();
+                    const overMenu = e.clientX >= mRect.left && e.clientX <= mRect.right &&
+                                     e.clientY >= mRect.top && e.clientY <= mRect.bottom;
+                    if (!overMenu && !hideTimeout) hide(300);
+                }
+            });
+
+            wrapper.addEventListener('mouseenter', () => {
+                if (hideTimeout) { clearTimeout(hideTimeout); hideTimeout = null; }
+            });
+        }
+
+        document.getElementById('jsonInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    let text = ev.target.result;
+                    if (typeof text === 'string' && text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+                    const parsed = normalizeKG(JSON.parse(text));
+                    const tab = tabs.find(t => t.id === activeTabId);
+                    if (tab) {
+                        appendJSON(tab, parsed.data, file.name);
+                        if (parsed.warnings.length) document.getElementById('statusMsg').innerHTML += `　⚠️ ${parsed.warnings.join('；')}`;
+                    }
+                } catch (err) { document.getElementById('statusMsg').innerHTML = `❌ ${err.message}`; }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+        document.getElementById('resetViewBtn').addEventListener('click', () => {
+            const tab = tabs.find(t => t.id === activeTabId);
+            if (tab && tab.network) tab.network.fit({ animation: true, duration: 300 });
+        });
+        document.getElementById('clearGraphBtn').addEventListener('click', () => {
+            if (confirm('清空当前页签所有数据？')) {
+                const tab = tabs.find(t => t.id === activeTabId);
+                if (tab) clearTab(tab);
+            }
+        });
+        document.getElementById('addTabBtn').addEventListener('click', () => createNewTab(`图谱${tabs.length + 1}`));
+        document.getElementById('clearStorageBtn').addEventListener('click', () => {
+            if (!confirm('将清除本机保存的所有页签、样式与物理参数，不可恢复。\n建议先右键 →「导出数据 (JSON)」备份。\n\n继续？')) return;
+            if (!confirm('再次确认：清除后所有页签与图谱都会消失，确定执行？')) return;
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+                for (let i = localStorage.length - 1; i >= 0; i--) {
+                    const k = localStorage.key(i);
+                    if (k && k.indexOf('multitab_graphs_') === 0) localStorage.removeItem(k);
+                }
+            } catch (err) {
+                console.warn('clear storage failed:', err);
+            }
+            showTip('本地存储已清除，正在重载…', 1200);
+            setTimeout(() => location.reload(), 700);
+        });
+        document.getElementById('exportDataBtn').addEventListener('click', () => {
+            exportCurrentTabData();
+            document.getElementById('contextMenu').style.display = 'none';
+        });
+        document.getElementById('exportImageBtn').addEventListener('click', () => {
+            exportCurrentCanvasAsImage();
+            document.getElementById('contextMenu').style.display = 'none';
+        });
+        document.addEventListener('contextmenu', (e) => {
+            const t = e.target;
+            if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+            e.preventDefault();
+            const menu = document.getElementById('contextMenu');
+            menu.style.display = 'block';
+            menu.style.left = e.clientX + 'px';
+            menu.style.top = e.clientY + 'px';
+            const closeMenu = () => {
+                menu.style.display = 'none';
+                document.removeEventListener('click', closeMenu);
+            };
+            setTimeout(() => { document.addEventListener('click', closeMenu); }, 10);
+        });
+
+        /* ================= 粘贴导入 ================= */
+        const pasteModal = document.getElementById('pasteModal');
+        const pasteArea = document.getElementById('pasteArea');
+        const pasteMsg = document.getElementById('pasteMsg');
+
+        function openPasteModal(prefill) {
+            pasteMsg.textContent = '';
+            pasteMsg.classList.remove('ok');
+            if (typeof prefill === 'string' && prefill.trim()) pasteArea.value = prefill.trim();
+            pasteModal.classList.add('open');
+            setTimeout(() => pasteArea.focus(), 50);
+        }
+
+        function closePasteModal() {
+            pasteModal.classList.remove('open');
+        }
+
+        function doPasteImport() {
+            const text = pasteArea.value.trim();
+            if (!text) {
+                pasteMsg.textContent = '内容为空，先把 JSON 贴进来。';
+                return;
+            }
+            let parsed;
+            try {
+                const clean = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+                parsed = normalizeKG(JSON.parse(clean));
+            } catch (err) {
+                pasteMsg.textContent = '导入失败：' + err.message;
+                return;
+            }
+            const tab = tabs.find(t => t.id === activeTabId);
+            if (!tab) {
+                pasteMsg.textContent = '没有活动页签，先新建一个页签。';
+                return;
+            }
+            try {
+                appendJSON(tab, parsed.data, '粘贴导入.json');
+            } catch (err) {
+                pasteMsg.textContent = '导入失败：' + err.message;
+                return;
+            }
+            pasteMsg.classList.add('ok');
+            pasteMsg.textContent = '已导入 ' + parsed.data.nodes.length + ' 个节点、' + parsed.data.edges.length + ' 条关系。' + (parsed.warnings.length ? '　⚠️ ' + parsed.warnings.join('；') : '');
+            pasteArea.value = '';
+            setTimeout(closePasteModal, 900);
+        }
+
+        document.getElementById('pasteImportBtn').addEventListener('click', () => openPasteModal());
+        document.getElementById('pasteCancelBtn').addEventListener('click', closePasteModal);
+        document.getElementById('pasteConfirmBtn').addEventListener('click', doPasteImport);
+        pasteModal.addEventListener('click', (e) => {
+            if (e.target === pasteModal) closePasteModal();
+        });
+        pasteArea.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                doPasteImport();
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && pasteModal.classList.contains('open')) closePasteModal();
+        });
+        // 在画布空白处直接 Ctrl+V，也能唤起粘贴导入
+        document.addEventListener('paste', (e) => {
+            const t = e.target;
+            if (t && t.closest && t.closest('input, textarea, [contenteditable="true"]')) return;
+            const text = (e.clipboardData || window.clipboardData).getData('text');
+            if (!text || text.indexOf('{') === -1) return;
+            e.preventDefault();
+            openPasteModal(text);
+        });
+
+        initAccordion();
+        initMenuTrigger();
+        initPhysicsMenuTrigger();
+        loadFromLocal();
+        renderPhysicsPanel();
+        renderAdvancedPanel();
+    </script>
+<script>
+
+        /* === 明暗主题切换 + 本地记忆 === */
+        (function initTheme(){
+            const KEY = 'superteam_theme_graph';
+            const switcher = document.getElementById('themeToggle');
+            if(!switcher) return;
+            function apply(theme){
+                if(theme==='light') document.body.classList.add('light');
+                else document.body.classList.remove('light');
+                switcher.querySelectorAll('.switch-icon').forEach(function(ic){
+                    ic.classList.toggle('active', ic.getAttribute('data-theme')===theme);
+                });
+                if (typeof applyThemeToNetworks === 'function') applyThemeToNetworks();
+            }
+            var saved = 'dark';
+            try { saved = localStorage.getItem(KEY) || 'dark'; } catch(e){}
+            apply(saved);
+            switcher.addEventListener('click', function(e){
+                var ic = e.target.closest('.switch-icon');
+                if(!ic) return;
+                var t = ic.getAttribute('data-theme');
+                apply(t);
+                try { localStorage.setItem(KEY, t); } catch(e){}
+            });
+        })();
+</script>
+</body>
+
+</html>

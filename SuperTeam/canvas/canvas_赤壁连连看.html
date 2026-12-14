@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!--
+        **以下版权声明和版本历史为页面一部分，AI优化时请不要省略**
+    -->
+    <!--
+        SPDX-License-Identifier: CC-BY-NC-SA-4.0
+        本文件是"汉末废柴堆 · 超级团队组建系统"的一部分。
+        完整项目受 CC BY-NC-SA 4.0 许可证保护，详见根目录 LICENSE 文件。
+        本项目核心设计思想、架构方案、方法论受 NOTICE 文件独立保护。
+        个人可免费使用，严禁用于商业目的。
+        商业授权请联系：xxuuyyuunn@sina.com
+    -->
+    <!--
+        **版本历史**
+        | 版本号 | 过程节点说明 | 修订人 | 修订日期 | 修订内容 |
+        | :----- | :----------- | :----- | :------- | :------- |
+        | V0.1.0 | 初稿创建     | 徐昀 | 2026-08-26 | 根据用户需求生成 |
+        | V0.1.1 | 功能新增     | 徐昀 | 2026-09-16 | 修复线端指向圆形节点不显示箭头的问题，增加缩放 |
+        | V0.1.2 | 功能新增     | 徐昀 | 2026-09-22 | 支持右键菜单替换节点类型和连线类型 |
+        | V0.1.3 | 功能新增     | 徐昀 | 2026-09-28 | 增加选中图形修改填充和边框颜色，选中连线修改颜色功能；增加节点拖放和折线拐点拖放的轻微吸附功能，便于对齐 |
+        | V0.1.4 | 功能追加     | 徐昀 | 2026-11-27 | 修复连线字段双表示/坐标0误判/悬空边/导入丢字段等bug；界面现代化（配色不变）；新增多图父子跳转与整包导入导出；追加式导入/粘贴JSON/清本地存储/贝塞尔曲线三类型互转 |
+        | V0.1.5 | 配色体系统一 | 徐昀 | 2026-12-03 | 三个语义令牌色值对齐全项目标准，导出背景用标准底色，下载文件名统一中文功能前缀；功能不变 |
+        | V0.1.6 | 容错加固     | 徐昀 | 2026-12-12 | 外链资源增加本地降级，CDN 不可用时自动切换 script/ 本地副本，功能与界面不变 |
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>赤壁连连看</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" onerror="var s=document.createElement('script');s.src='script/html2canvas-1.4.1.min.js';document.head.appendChild(s);"></script>
+    <style>
+        :root {
+            --bg-primary: #0a0f1c;
+            --bg-secondary: #111827;
+            --bg-card: #1a1f2e;
+            --bg-hover: #1e243b;
+            --border-color: #2a3452;
+            --border-hover: #3b82f6;
+            --text-primary: #e0e0e0;
+            --text-secondary: #9aa9c1;
+            --text-muted: #6b7a8f;
+            --accent: #4c9aff;
+            --accent-hover: #3b82f6;
+            --danger: #f56565;
+            --success: #48bb78;
+            --warning: #f59e0b;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-pill: 40px;
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --duration: 200ms;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            background: var(--bg-primary);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        .tabs-header {
+            background: var(--bg-secondary);
+            padding: 8px 16px 0 16px;
+            display: flex;
+            gap: 4px;
+            align-items: flex-end;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: thin;
+            border-bottom: 1px solid var(--border-color);
+            z-index: 20;
+            flex-shrink: 0;
+            min-height: 46px;
+        }
+
+        .tabs-header::-webkit-scrollbar {
+            height: 4px;
+            background: transparent;
+        }
+
+        .tabs-header::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 8px;
+        }
+
+        .tab-item {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            padding: 7px 16px;
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+            font-size: 13px;
+            font-weight: 400;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            position: relative;
+            margin-bottom: -1px;
+            white-space: nowrap;
+            transition: transform var(--duration) var(--ease), background var(--duration), color var(--duration);
+            flex-shrink: 0;
+        }
+
+        .tab-item:hover {
+            transform: translateY(-2px);
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .tab-item.active {
+            background: var(--bg-primary);
+            color: white;
+            border-top: 2px solid var(--accent);
+            border-bottom: 1px solid var(--bg-primary);
+        }
+
+        .tab-name {
+            display: inline-block;
+            cursor: pointer;
+            padding: 0 2px;
+            border-radius: 4px;
+            max-width: 160px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tab-name:hover {
+            background: rgba(76, 154, 255, 0.2);
+        }
+
+        .close-tab {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+
+        .close-tab:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .add-tab-btn {
+            background: var(--border-color);
+            border: none;
+            color: var(--text-secondary);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-left: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .add-tab-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tab-name-input {
+            background: var(--bg-hover);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 12px;
+            color: white;
+            outline: none;
+            width: 100px;
+        }
+
+        .breadcrumb-bar {
+            position: fixed;
+            top: 54px;
+            left: 16px;
+            z-index: 30;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: rgba(20, 26, 44, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-pill);
+            padding: 4px 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .breadcrumb-bar.visible {
+            display: flex;
+        }
+
+        .breadcrumb-link {
+            color: var(--accent);
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: var(--radius-sm);
+        }
+
+        .breadcrumb-link:hover {
+            background: var(--bg-hover);
+        }
+
+        .breadcrumb-current {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            background: var(--bg-primary);
+            overflow: hidden;
+        }
+
+        .canvas-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            cursor: grab;
+        }
+
+        .canvas-wrapper.active-canvas {
+            display: block;
+        }
+
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: crosshair;
+        }
+
+        .menu-trigger-zone {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            width: 80px;
+            height: calc(100vh - 80px);
+            z-index: 98;
+            pointer-events: none;
+        }
+
+        .accordion-menu-wrapper {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            z-index: 100;
+            height: calc(100vh - 80px);
+            display: flex;
+            align-items: flex-start;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateX(-100%);
+        }
+
+        .accordion-menu-wrapper.menu-visible {
+            transform: translateX(0);
+        }
+
+        .accordion-menu {
+            width: 280px;
+            background: rgba(20, 26, 44, 0.95);
+            backdrop-filter: blur(16px);
+            border-radius: 0 20px 20px 0;
+            border: 1px solid rgba(76, 154, 255, 0.4);
+            border-left: none;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .accordion-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 12px;
+        }
+
+        .accordion-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .accordion-scroll::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 8px;
+        }
+
+        .menu-section {
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 0;
+        }
+
+        .menu-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            color: var(--accent);
+            font-size: 11px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            padding: 0 14px;
+        }
+
+        .menu-inner {
+            padding: 0 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-btn {
+            background: var(--border-color);
+            border: none;
+            color: white;
+            padding: 8px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background var(--duration), transform var(--duration) var(--ease), box-shadow var(--duration);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            width: 100%;
+            justify-content: center;
+        }
+
+        .menu-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        .menu-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .menu-btn.active-tool {
+            background: var(--accent-hover);
+            box-shadow: inset 0 0 0 1px var(--accent), 0 0 12px rgba(76, 154, 255, 0.3);
+        }
+
+        .menu-btn-danger {
+            background: #5a2a2a;
+        }
+
+        .menu-btn-danger:hover {
+            background: var(--danger);
+        }
+
+        @keyframes menuPop {
+            from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .context-menu {
+            position: fixed;
+            background: rgba(30, 35, 55, 0.98);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-md);
+            padding: var(--space-1) 0;
+            min-width: 180px;
+            z-index: 1000;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+            animation: menuPop 160ms var(--ease);
+            display: none;
+        }
+
+        .context-menu-item {
+            padding: 8px 18px;
+            font-size: 13px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: background var(--duration), color var(--duration), padding-left var(--duration);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .context-menu-item:hover {
+            background: var(--accent);
+            color: white;
+            padding-left: 22px;
+        }
+
+        .context-menu-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 4px 0;
+        }
+
+        .status-tip {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(76, 154, 255, 0.85);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: white;
+            pointer-events: none;
+            z-index: 99;
+            animation: menuPop 200ms var(--ease);
+            display: none;
+        }
+
+        .zoom-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(20, 26, 44, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            pointer-events: none;
+            z-index: 99;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .color-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 4px 14px 8px;
+            justify-content: center;
+        }
+
+        .color-swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .color-swatch:hover {
+            border-color: var(--accent);
+            transform: scale(1.1);
+        }
+
+        .color-swatch.selected {
+            border-color: white;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .color-input-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            padding: 4px 14px 8px;
+        }
+
+        .color-input-row input[type="color"] {
+            width: 36px;
+            height: 30px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .color-input-row input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .color-input-row input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 6px;
+        }
+
+        .color-input-row button {
+            flex: 1;
+            background: var(--border-color);
+            border: none;
+            color: white;
+            padding: 6px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .color-input-row button:hover {
+            background: var(--accent);
+        }
+
+        .sub-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            padding: 0 14px;
+            margin-top: 6px;
+        }
+    
+        /* === 明暗主题切换（浅色令牌，复用高卢配色体系） === */
+        body.light {
+            --bg-primary: #f0f4fc;
+            --bg-secondary: #e8eef7;
+            --bg-card: #ffffff;
+            --bg-elevated: #f1f5f9;
+            --bg-panel: #f8fafc;
+            --bg-deep: #f0f4fc;
+            --border-color: #cbd5e1;
+            --border-subtle: #cbd5e1;
+            --border-hover: #93c5fd;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --primary-blue: #2563eb;
+            --primary-blue-dark: #1d4ed8;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --warning: #d97706;
+            --accent-danger: #dc2626;
+            --accent-success: #16a34a;
+            --accent-warning: #d97706;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --bg-hover: #e2e8f0;
+            --accent-warn: #d97706;
+            --border-glow: rgba(37, 99, 235, 0.35);
+            --shadow-glow: 0 0 12px rgba(37, 99, 235, 0.15);
+            --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.08);
+            --primary-glow: rgba(37, 99, 235, 0.25);
+        }
+        /* === 浅色主题 · DOM 元素实际覆盖（补齐 body.light 只有令牌没有样式的问题） === */
+        body.light { color-scheme: light; }
+        body.light .tabs-header,
+        body.light .accordion-menu-wrapper,
+        body.light .accordion-menu,
+        body.light .menu-inner,
+        body.light .color-panel,
+        body.light .context-menu,
+        body.light .breadcrumb-bar {
+            background: var(--bg-panel) !important;
+            color: var(--text-primary) !important;
+            border-color: var(--border-color) !important;
+        }
+        body.light .menu-btn,
+        body.light .add-tab-btn,
+        body.light .menu-btn-danger {
+            background: var(--bg-elevated) !important;
+            color: var(--text-primary) !important;
+            border-color: var(--border-color) !important;
+        }
+        body.light .section-title,
+        body.light .sub-label,
+        body.light .tab-name,
+        body.light .status-tip,
+        body.light .zoom-indicator,
+        body.light .breadcrumb-link,
+        body.light .breadcrumb-current,
+        body.light .context-menu-item {
+            color: var(--text-primary) !important;
+        }
+        body.light .tab-item {
+            background: var(--bg-card) !important;
+            color: var(--text-primary) !important;
+        }
+        body.light .tab-item.active-canvas {
+            background: var(--accent) !important;
+            color: #ffffff !important;
+        }
+        body.light .context-menu-item:hover,
+        body.light .menu-btn:hover { background: var(--bg-hover) !important; }
+        body.light .zoom-indicator {
+            background: var(--bg-elevated) !important;
+            color: var(--text-primary) !important;
+            border-color: var(--border-color) !important;
+        }
+        body.light .theme-switch { background: var(--bg-elevated) !important; }
+        body.light .theme-switch .switch-icon.active { color: #ffffff !important; }
+        .theme-switch {
+            display: inline-flex; align-items: center; gap: 2px;
+            background: rgba(128,128,128,0.15); border-radius: 40px;
+            padding: 3px; cursor: pointer; vertical-align: middle;
+            border: 1px solid var(--border-color);
+            position: fixed; top: 14px; right: 16px; z-index: 99999;
+        }
+        .theme-switch .switch-icon {
+            font-size: 14px; padding: 2px 9px; border-radius: 40px;
+            line-height: 1.4; user-select: none; transition: background 0.2s;
+        }
+        .theme-switch .switch-icon.active {
+            background: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+        .theme-switch .switch-icon.active { filter: grayscale(0); }
+</style>
+</head>
+<body>
+    <div class="tabs-header" id="tabsHeader">
+    <span class="theme-switch" id="themeToggle" title="切换明暗配色"><span class="switch-icon" data-theme="light" title="浅色">☀️</span><span class="switch-icon" data-theme="dark" title="深色">🌙</span></span>
+        <button class="add-tab-btn" id="addTabBtn">+ 新建页签</button>
+    </div>
+    <div id="breadcrumbBar" class="breadcrumb-bar"></div>
+    <div class="canvas-container" id="canvasContainer"></div>
+    <div class="menu-trigger-zone" id="menuTriggerZone"></div>
+    <div class="accordion-menu-wrapper" id="accordionMenuWrapper">
+        <div class="accordion-menu">
+            <div class="accordion-scroll">
+                <div class="menu-section">
+                    <div class="section-title">📁 工具菜单</div>
+                    <div class="menu-inner">
+                        <div class="section-title" style="margin-top:4px;">节点添加</div>
+                        <button class="menu-btn" id="addRectBtn">⬜ 矩形节点</button>
+                        <button class="menu-btn" id="addCircleBtn">⭕ 圆形节点</button>
+                        <button class="menu-btn" id="addDiamondBtn">🔶 菱形节点</button>
+                        <div style="height:6px;"></div>
+                        <div class="section-title">连线操作</div>
+                        <button class="menu-btn" id="straightLineBtn">📏 直线连线</button>
+                        <button class="menu-btn" id="polylineBtn">📐 折线连线</button>
+                        <button class="menu-btn" id="bezierBtn">〰️ 贝塞尔连线</button>
+                        <div style="height:6px;"></div>
+                        <div class="section-title">视图操作</div>
+                        <button class="menu-btn" id="zoomInBtn">🔍 放大</button>
+                        <button class="menu-btn" id="zoomOutBtn">🔎 缩小</button>
+                        <button class="menu-btn" id="resetViewBtn">🎯 重置视图</button>
+                        <div style="height:6px;"></div>
+                        <div class="section-title">其他操作</div>
+                        <button class="menu-btn" id="deleteSelectedBtn">🗑️ 删除选中</button>
+                        <button class="menu-btn" id="importJsonBtn">📥 导入JSON</button>
+                        <button class="menu-btn" id="pasteImportBtn">📋 粘贴JSON导入</button>
+                        <button class="menu-btn" id="exportJsonBtn">📤 导出JSON</button>
+                        <button class="menu-btn" id="importPackBtn">🗂️ 导入整包</button>
+                        <button class="menu-btn" id="exportPackBtn">📦 导出整包</button>
+                        <button class="menu-btn menu-btn-danger" id="clearBtn">清空画布</button>
+                        <button class="menu-btn menu-btn-danger" id="clearAllBtn">清本地存储</button>
+                        <input type="file" id="fileInput" accept=".json" style="display:none;">
+                        <div id="pasteArea" style="display:none;margin-top:8px;">
+                            <textarea id="pasteText" placeholder="粘贴画布 JSON 或整包 JSON…" style="width:100%;height:110px;box-sizing:border-box;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-color);border-radius:6px;padding:8px;font-family:monospace;font-size:12px;resize:vertical;"></textarea>
+                            <div style="display:flex;gap:6px;margin-top:6px;">
+                                <button class="menu-btn" id="pasteConfirmBtn" style="flex:1;">确认导入</button>
+                                <button class="menu-btn" id="pasteCancelBtn" style="flex:1;">取消</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 颜色定制区块 -->
+                <div class="menu-section">
+                    <div class="section-title">🎨 颜色定制 (选中节点/连线)</div>
+                    <div id="colorPanelContainer">
+                        <div class="sub-label">节点填充色</div>
+                        <div class="color-panel" id="fillSwatches"></div>
+                        <div class="color-input-row">
+                            <input type="color" id="fillColorPicker" value="#1e2a4a">
+                            <button id="applyFillColor">应用填充</button>
+                        </div>
+                        <div class="sub-label">节点边框色</div>
+                        <div class="color-panel" id="borderSwatches"></div>
+                        <div class="color-input-row">
+                            <input type="color" id="borderColorPicker" value="#3b82f6">
+                            <button id="applyBorderColor">应用边框</button>
+                        </div>
+                        <div class="sub-label">连线颜色</div>
+                        <div class="color-panel" id="edgeSwatches"></div>
+                        <div class="color-input-row">
+                            <input type="color" id="edgeColorPicker" value="#64748b">
+                            <button id="applyEdgeColor">应用连线色</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右键菜单 -->
+    <div id="contextMenu" class="context-menu">
+        <div class="context-menu-item" id="ctxExportJson">📤 导出数据 (JSON)</div>
+        <div class="context-menu-item" id="ctxExportPng">📸 导出图片 (PNG)</div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" id="ctxReplaceRect">⬜ 替换为矩形节点</div>
+        <div class="context-menu-item" id="ctxReplaceCircle">⭕ 替换为圆形节点</div>
+        <div class="context-menu-item" id="ctxReplaceDiamond">🔶 替换为菱形节点</div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" id="ctxReplaceStraight">📏 替换为直线连线</div>
+        <div class="context-menu-item" id="ctxReplacePolyline">📐 替换为折线连线</div>
+        <div class="context-menu-item" id="ctxReplaceBezier">〰️ 替换为贝塞尔连线</div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" id="ctxQuickFill">🎨 填充颜色 (打开面板)</div>
+        <div class="context-menu-item" id="ctxQuickBorder">🖌️ 边框颜色 (打开面板)</div>
+        <div class="context-menu-item" id="ctxQuickEdgeColor">🌈 连线颜色 (打开面板)</div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" id="ctxNewSubgraph">➕ 以此节点新建子图</div>
+        <div class="context-menu-item" id="ctxGotoSubgraph">🔗 跳转到关联子图</div>
+    </div>
+    <div id="statusTip" class="status-tip"></div>
+    <div id="zoomIndicator" class="zoom-indicator">缩放：100%</div>
+
+    <script>
+        (function () {
+            let tabs = [];
+            let activeTabId = null;
+            let nextTabId = 1;
+            const STORAGE_KEY = 'flowchart_multitab_v5';
+            let mousePos = { x: 0, y: 0 };
+
+            const MIN_SCALE = 0.2;
+            const MAX_SCALE = 5;
+            const WHEEL_FACTOR = 1.1;
+
+            // ★★★ 吸附配置 ★★★
+            const SNAP_THRESHOLD = 8;       // 吸附触发距离（画布坐标单位）
+            const SNAP_GRID_SIZE = 10;      // 网格吸附大小（当没有其他节点对齐时）
+
+            // 默认颜色映射
+            const DEFAULT_NODE_COLORS = {
+                rect: { fill: '#1e2a4a', border: '#3b82f6' },
+                circle: { fill: '#1a2a3a', border: '#10b981' },
+                diamond: { fill: '#2a2418', border: '#f59e0b' }
+            };
+            const DEFAULT_EDGE_COLOR = '#64748b';
+            const SELECTED_EDGE_COLOR = '#f97316';
+
+            // 颜色合法性校验
+            function isValidColor(c) {
+                if (typeof c !== 'string') return false;
+                const trimmed = c.trim();
+                return /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(trimmed);
+            }
+
+            function showTip(msg, duration = 1500) {
+                const tip = document.getElementById('statusTip');
+                tip.textContent = msg; tip.style.display = 'block';
+                clearTimeout(tip._timer);
+                tip._timer = setTimeout(() => { tip.style.display = 'none'; }, duration);
+            }
+
+            function updateZoomIndicator(tab) {
+                const el = document.getElementById('zoomIndicator');
+                if (!tab) { el.textContent = '缩放：100%'; return; }
+                el.textContent = `缩放：${Math.round(tab.scale * 100)}%`;
+            }
+
+            function createTab(name = null) {
+                const id = nextTabId++;
+                const tabName = name || `画布${id}`;
+                const tab = {
+                    id, name: tabName, parentId: null, nodes: [], edges: [],
+                    nextNodeId: 1, nextEdgeId: 1,
+                    canvasOffsetX: 0, canvasOffsetY: 0,
+                    scale: 1,
+                    connectMode: null, connectSourceNodeId: null,
+                    selectedNodeId: null, selectedEdgeId: null,
+                    wrapper: null, canvas: null, ctx: null,
+                    isDraggingNode: false, isPanning: false,
+                    dragNodeId: null, dragOffsetX: 0, dragOffsetY: 0,
+                    panStartX: 0, panStartY: 0, panStartOffsetX: 0, panStartOffsetY: 0,
+                    dragBendEdgeId: null, dragBendIndex: -1,
+                    // ★ 吸附辅助线状态
+                    snapGuides: { vx: null, vy: null, hx: null, hy: null }
+                };
+                tabs.push(tab);
+                return tab;
+            }
+
+            function createCanvasDOM(tab) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'canvas-wrapper';
+                wrapper.id = `canvas-wrapper-${tab.id}`;
+                wrapper.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;display:none;';
+                const canvas = document.createElement('canvas');
+                canvas.id = `canvas-${tab.id}`;
+                canvas.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;';
+                wrapper.appendChild(canvas);
+                document.getElementById('canvasContainer').appendChild(wrapper);
+                tab.wrapper = wrapper; tab.canvas = canvas; tab.ctx = canvas.getContext('2d');
+                resizeCanvas(tab);
+                initCanvasEvents(tab);
+                return wrapper;
+            }
+
+            function resizeCanvas(tab) {
+                if (!tab.wrapper || !tab.canvas) return;
+                const rect = tab.wrapper.getBoundingClientRect();
+                tab.canvas.width = rect.width > 0 ? rect.width : 1200;
+                tab.canvas.height = rect.height > 0 ? rect.height : 800;
+            }
+
+            function addTabButton(tab) {
+                const header = document.getElementById('tabsHeader');
+                const addBtn = document.getElementById('addTabBtn');
+                const div = document.createElement('div');
+                div.className = 'tab-item'; div.dataset.tabId = tab.id;
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'tab-name'; nameSpan.textContent = tab.name; nameSpan.title = '双击编辑名称';
+                const closeSpan = document.createElement('span');
+                closeSpan.className = 'close-tab'; closeSpan.textContent = '✕';
+                div.appendChild(nameSpan); div.appendChild(closeSpan);
+                nameSpan.addEventListener('dblclick', (e) => {
+                    e.stopPropagation();
+                    const oldName = nameSpan.textContent;
+                    const input = document.createElement('input');
+                    input.type = 'text'; input.value = oldName; input.className = 'tab-name-input';
+                    nameSpan.style.display = 'none'; nameSpan.parentNode.insertBefore(input, nameSpan);
+                    input.focus(); input.select();
+                    const saveRename = () => {
+                        const newName = input.value.trim() || oldName;
+                        tab.name = newName; nameSpan.textContent = newName;
+                        nameSpan.style.display = 'inline-block'; input.remove(); saveAllToLocal();
+                    };
+                    input.addEventListener('blur', saveRename);
+                    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveRename(); if (e.key === 'Escape') { nameSpan.style.display = 'inline-block'; input.remove(); } });
+                });
+                div.addEventListener('click', (e) => {
+                    if (e.target === closeSpan) { e.stopPropagation(); closeTab(tab.id); } else switchTab(tab.id);
+                });
+                header.insertBefore(div, addBtn);
+            }
+
+            function switchTab(tabId) {
+                if (activeTabId === tabId) return;
+                const tab = tabs.find(t => t.id === tabId);
+                if (!tab) return;
+                tabs.forEach(t => { if (t.wrapper) { t.wrapper.style.display = 'none'; t.wrapper.classList.remove('active-canvas'); } });
+                tab.wrapper.style.display = 'block'; tab.wrapper.classList.add('active-canvas');
+                activeTabId = tabId;
+                document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+                document.querySelector(`.tab-item[data-tab-id="${tabId}"]`)?.classList.add('active');
+                resizeCanvas(tab); render(tab); updateZoomIndicator(tab); updateBreadcrumb(tab); saveAllToLocal();
+            }
+
+            function updateBreadcrumb(tab) {
+                const bar = document.getElementById('breadcrumbBar');
+                if (!tab || tab.parentId == null) { bar.classList.remove('visible'); bar.innerHTML = ''; return; }
+                const parent = tabs.find(t => t.id === tab.parentId);
+                bar.innerHTML = '';
+                if (parent) {
+                    const link = document.createElement('span');
+                    link.className = 'breadcrumb-link'; link.textContent = parent.name;
+                    link.addEventListener('click', () => switchTab(parent.id));
+                    bar.appendChild(link);
+                    const sep = document.createElement('span'); sep.textContent = '›'; bar.appendChild(sep);
+                }
+                const cur = document.createElement('span');
+                cur.className = 'breadcrumb-current'; cur.textContent = tab.name;
+                bar.appendChild(cur); bar.classList.add('visible');
+            }
+
+            function closeTab(tabId) {
+                const tab = tabs.find(t => t.id === tabId);
+                if (!tab) return;
+                if (tabs.length <= 1) {
+                    showTip('至少保留一个画布');
+                    return;
+                }
+                const confirmed = confirm(`确定关闭画布「${tab.name}」吗？\n该画布上的所有节点和连线都将被删除，且无法恢复。`);
+                if (!confirmed) return;
+
+                // 清理父子关系：子图提升为根图，父图节点跳转标记置空
+                tabs.forEach(t => {
+                    if (t.parentId === tabId) t.parentId = null;
+                    t.nodes.forEach(n => { if (String(n.linkToGraph) === String(tabId)) delete n.linkToGraph; });
+                });
+                tabs = tabs.filter(t => t.id !== tabId);
+                tab.wrapper?.remove();
+                document.querySelector(`.tab-item[data-tab-id="${tabId}"]`)?.remove();
+                if (activeTabId === tabId) switchTab(tabs[0].id);
+                saveAllToLocal();
+                showTip('画布已关闭');
+            }
+
+            function createNewTab(name = null) {
+                const tab = createTab(name);
+                createCanvasDOM(tab); addTabButton(tab); switchTab(tab.id);
+                saveAllToLocal(); return tab;
+            }
+
+            function saveAllToLocal() {
+                try {
+                    const data = tabs.map(t => ({
+                        id: t.id, name: t.name, parentId: t.parentId ?? null, nodes: t.nodes, edges: t.edges,
+                        nextNodeId: t.nextNodeId, nextEdgeId: t.nextEdgeId,
+                        canvasOffsetX: t.canvasOffsetX, canvasOffsetY: t.canvasOffsetY,
+                        scale: t.scale
+                    }));
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ tabs: data, activeTabId, nextTabId }));
+                } catch (e) { showTip('本地保存失败，请检查浏览器存储设置'); }
+            }
+
+            function loadFromLocal() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('flowchart_multitab_v4');
+                    if (!saved) return false;
+                    const data = JSON.parse(saved);
+                    data.tabs.forEach(t => {
+                        const tab = createTab(t.name);
+                        tab.id = t.id;
+                        tab.parentId = (typeof t.parentId === 'number') ? t.parentId : null;
+                        tab.nodes = t.nodes || [];
+                        tab.edges = t.edges || [];
+
+                        // 确保节点颜色属性（兼容旧数据）
+                        tab.nodes.forEach(n => {
+                            if (!isValidColor(n.fillColor)) n.fillColor = DEFAULT_NODE_COLORS[n.type]?.fill || '#1e2a4a';
+                            if (!isValidColor(n.borderColor)) n.borderColor = DEFAULT_NODE_COLORS[n.type]?.border || '#3b82f6';
+                        });
+                        // 统一走 normalizeEdgeData 逐点校验，避免 NaN 坐标喂给贝塞尔绘制导致连线消失
+                        tab.edges = (t.edges || []).map(normalizeEdgeData);
+
+                        ensureUniqueIds(tab);
+
+                        tab.canvasOffsetX = t.canvasOffsetX || 0;
+                        tab.canvasOffsetY = t.canvasOffsetY || 0;
+                        tab.scale = t.scale || 1;
+                        createCanvasDOM(tab); addTabButton(tab);
+                    });
+                    const maxTabId = tabs.reduce((m, t) => Math.max(m, t.id), 0);
+                    nextTabId = Math.max(data.nextTabId || 1, maxTabId + 1);
+                    if (data.activeTabId && tabs.find(t => t.id === data.activeTabId)) switchTab(parseInt(data.activeTabId));
+                    else if (tabs.length) switchTab(tabs[0].id);
+                    return true;
+                } catch (e) { showTip('本地数据读取失败，已加载空白画布'); return false; }
+            }
+
+            function getNodeById(tab, id) { return tab.nodes.find(n => n.id === id); }
+            function getEdgeById(tab, id) { return tab.edges.find(e => e.id === id); }
+
+            function getLinkBadgePos(node) {
+                const c = getNodeCenter(node);
+                if (node.type === 'circle') { const r = Math.min(node.width, node.height) / 2; return { x: c.x + r * 0.72, y: c.y - r * 0.72 }; }
+                if (node.type === 'diamond') return { x: c.x, y: node.y };
+                return { x: node.x + node.width, y: node.y };
+            }
+
+            function getLinkBadgeAtPosition(tab, x, y) {
+                for (const node of tab.nodes) {
+                    if (!node.linkToGraph) continue;
+                    const bp = getLinkBadgePos(node);
+                    if (Math.hypot(x - bp.x, y - bp.y) <= 12) return node;
+                }
+                return null;
+            }
+
+            function ensureUniqueIds(tab) {
+                const seenNodes = new Set();
+                let maxNode = 0;
+                tab.nodes = tab.nodes.filter(n => {
+                    if (!n || !n.id) return false;
+                    if (seenNodes.has(n.id)) return false;
+                    seenNodes.add(n.id);
+                    const m = /^node_(\d+)$/.exec(n.id);
+                    if (m) maxNode = Math.max(maxNode, parseInt(m[1], 10));
+                    return true;
+                });
+                tab.nextNodeId = Math.max(tab.nextNodeId || 1, maxNode + 1);
+
+                const seenEdges = new Set();
+                let maxEdge = 0;
+                tab.edges = tab.edges.filter(e => {
+                    if (!e || !e.id) return false;
+                    if (seenEdges.has(e.id)) return false;
+                    seenEdges.add(e.id);
+                    const m = /^edge_(\d+)$/.exec(e.id);
+                    if (m) maxEdge = Math.max(maxEdge, parseInt(m[1], 10));
+                    return true;
+                });
+                tab.nextEdgeId = Math.max(tab.nextEdgeId || 1, maxEdge + 1);
+
+                // 修复：id 去重删除节点后，清理指向不存在节点的悬空边
+                const validNodes = new Set(tab.nodes.map(n => n.id));
+                tab.edges = tab.edges.filter(e => validNodes.has(e.from) && validNodes.has(e.to));
+            }
+
+            function setSelection(tab, { nodeId = null, edgeId = null } = {}) {
+                if (nodeId !== null) edgeId = null;
+                if (edgeId !== null) nodeId = null;
+
+                if (nodeId !== null && !getNodeById(tab, nodeId)) nodeId = null;
+                if (edgeId !== null && !getEdgeById(tab, edgeId)) edgeId = null;
+
+                tab.selectedNodeId = nodeId;
+                tab.selectedEdgeId = edgeId;
+
+                if (nodeId === null) {
+                    tab.isDraggingNode = false;
+                    tab.dragNodeId = null;
+                }
+
+                if (edgeId === null) {
+                    tab.dragBendEdgeId = null;
+                    tab.dragBendIndex = -1;
+                }
+            }
+
+            function resetInteraction(tab) {
+                tab.isDraggingNode = false;
+                tab.dragNodeId = null;
+                tab.dragBendEdgeId = null;
+                tab.dragBendIndex = -1;
+                tab.isPanning = false;
+                clearSnapGuides(tab);
+            }
+
+            // ★★★ 清空吸附辅助线 ★★★
+            function clearSnapGuides(tab) {
+                if (tab.snapGuides) {
+                    tab.snapGuides.vx = null;
+                    tab.snapGuides.vy = null;
+                    tab.snapGuides.hx = null;
+                    tab.snapGuides.hy = null;
+                }
+            }
+
+            function getNodeCenter(node) {
+                return { x: node.x + node.width / 2, y: node.y + node.height / 2 };
+            }
+
+            function getNodeAtPosition(tab, mx, my) {
+                for (let i = tab.nodes.length - 1; i >= 0; i--) {
+                    const node = tab.nodes[i];
+                    if (node.type === 'circle') {
+                        const c = getNodeCenter(node);
+                        const r = Math.min(node.width, node.height) / 2;
+                        if (Math.hypot(mx - c.x, my - c.y) <= r) return node;
+                    } else if (node.type === 'diamond') {
+                        const c = getNodeCenter(node);
+                        const hw = node.width / 2, hh = node.height / 2;
+                        if (Math.abs(mx - c.x) / hw + Math.abs(my - c.y) / hh <= 1.2) return node;
+                    } else {
+                        if (mx >= node.x && mx <= node.x + node.width && my >= node.y && my <= node.y + node.height) return node;
+                    }
+                }
+                return null;
+            }
+
+            function getEdgeAtPosition(tab, mx, my) {
+                const threshold = 12;
+                for (let i = tab.edges.length - 1; i >= 0; i--) {
+                    const edge = tab.edges[i];
+                    const fromNode = getNodeById(tab, edge.from);
+                    const toNode = getNodeById(tab, edge.to);
+                    if (!fromNode || !toNode) continue;
+                    const fromC = getNodeCenter(fromNode);
+                    const toC = getNodeCenter(toNode);
+                    const et = edgeType(edge);
+                    if (et === 'bezier' && edge.bendPoints && edge.bendPoints.length >= 2) {
+                        const c1 = edge.bendPoints[0], c2 = edge.bendPoints[1];
+                        let prev = fromC;
+                        for (let k = 1; k <= 20; k++) {
+                            const pt = bezierPoint(fromC, c1, c2, toC, k / 20);
+                            if (distToSegment(mx, my, prev.x, prev.y, pt.x, pt.y) <= threshold) return edge;
+                            prev = pt;
+                        }
+                    } else if (et === 'polyline' && edge.bendPoints && edge.bendPoints.length >= 2) {
+                        const b1 = edge.bendPoints[0], b2 = edge.bendPoints[1];
+                        const segs = [[fromC.x, fromC.y, b1.x, b1.y], [b1.x, b1.y, b2.x, b2.y], [b2.x, b2.y, toC.x, toC.y]];
+                        for (const seg of segs) {
+                            if (distToSegment(mx, my, seg[0], seg[1], seg[2], seg[3]) <= threshold) return edge;
+                        }
+                    } else {
+                        if (distToSegment(mx, my, fromC.x, fromC.y, toC.x, toC.y) <= threshold) return edge;
+                    }
+                }
+                return null;
+            }
+
+            function distToSegment(px, py, x1, y1, x2, y2) {
+                const dx = x2 - x1, dy = y2 - y1;
+                const lenSq = dx * dx + dy * dy;
+                if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+                let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+                t = Math.max(0, Math.min(1, t));
+                return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+            }
+
+            function getBendPoints(tab, edge) {
+                const fromNode = getNodeById(tab, edge.from);
+                const toNode = getNodeById(tab, edge.to);
+                if (!fromNode || !toNode) return [];
+                const fromC = getNodeCenter(fromNode);
+                const toC = getNodeCenter(toNode);
+                if (edgeType(edge) === 'bezier') {
+                    const span = Math.abs(toC.y - fromC.y) || 120;
+                    return [{ x: fromC.x, y: fromC.y + span * 0.4 }, { x: toC.x, y: toC.y - span * 0.4 }];
+                }
+                const midX = (fromC.x + toC.x) / 2;
+                return [{ x: midX, y: fromC.y }, { x: midX, y: toC.y }];
+            }
+
+            function intersectRect(x1, y1, x2, y2, rect) {
+                const left = rect.x, right = rect.x + rect.width;
+                const top = rect.y, bottom = rect.y + rect.height;
+                const dx = x2 - x1, dy = y2 - y1;
+                const candidates = [];
+                const edges = [
+                    { x1: left, y1: top, x2: right, y2: top },
+                    { x1: right, y1: top, x2: right, y2: bottom },
+                    { x1: right, y1: bottom, x2: left, y2: bottom },
+                    { x1: left, y1: bottom, x2: left, y2: top }
+                ];
+                for (const edge of edges) {
+                    const t = segmentIntersection(x1, y1, x2, y2, edge.x1, edge.y1, edge.x2, edge.y2);
+                    if (t !== null && t >= 0 && t <= 1) {
+                        candidates.push(t);
+                    }
+                }
+                if (candidates.length === 0) return null;
+                let tMaxVal = Math.max(...candidates);
+                return { x: x1 + tMaxVal * dx, y: y1 + tMaxVal * dy, t: tMaxVal };
+            }
+
+            function segmentIntersection(x1, y1, x2, y2, x3, y3, x4, y4) {
+                const d1x = x2 - x1, d1y = y2 - y1;
+                const d2x = x4 - x3, d2y = y4 - y3;
+                const denom = d1x * d2y - d1y * d2x;
+                if (Math.abs(denom) < 1e-10) return null;
+                const t = ((x3 - x1) * d2y - (y3 - y1) * d2x) / denom;
+                const u = ((x3 - x1) * d1y - (y3 - y1) * d1x) / denom;
+                if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
+                    return t;
+                }
+                return null;
+            }
+
+            function intersectCircle(x1, y1, x2, y2, cx, cy, r) {
+                const dx = x2 - x1, dy = y2 - y1;
+                const fx = x1 - cx, fy = y1 - cy;
+                const a = dx * dx + dy * dy;
+                if (a < 1e-10) return null;
+                const b = 2 * (fx * dx + fy * dy);
+                const c = fx * fx + fy * fy - r * r;
+                let disc = b * b - 4 * a * c;
+                if (disc < 0) return null;
+
+                disc = Math.sqrt(disc);
+                const t1 = (-b - disc) / (2 * a);
+                const t2 = (-b + disc) / (2 * a);
+
+                const valid = [t1, t2].filter(t => t >= 0 && t <= 1);
+                if (valid.length === 0) return null;
+                const t = Math.min(...valid);
+
+                return { x: x1 + t * dx, y: y1 + t * dy, t: t };
+            }
+
+            function intersectDiamond(x1, y1, x2, y2, node) {
+                const cx = node.x + node.width / 2;
+                const cy = node.y + node.height / 2;
+                const pts = [
+                    { x: cx, y: node.y },
+                    { x: node.x + node.width, y: cy },
+                    { x: cx, y: node.y + node.height },
+                    { x: node.x, y: cy }
+                ];
+                const candidates = [];
+                for (let i = 0; i < 4; i++) {
+                    const p1 = pts[i];
+                    const p2 = pts[(i + 1) % 4];
+                    const t = segmentIntersection(x1, y1, x2, y2, p1.x, p1.y, p2.x, p2.y);
+                    if (t !== null && t >= 0 && t <= 1) {
+                        candidates.push(t);
+                    }
+                }
+                if (candidates.length === 0) return null;
+                const tMaxVal = Math.max(...candidates);
+                return { x: x1 + tMaxVal * (x2 - x1), y: y1 + tMaxVal * (y2 - y1), t: tMaxVal };
+            }
+
+            // 判断点是否落在目标形状内部（贝塞尔末端控制点异常时的兜底依据）
+            function isPointInNode(node, x, y) {
+                if (!node) return false;
+                if (!Number.isFinite(Number(x)) || !Number.isFinite(Number(y))) return false;
+                x = Number(x); y = Number(y);
+                if (node.type === 'circle') {
+                    const c = getNodeCenter(node);
+                    const r = Math.min(node.width, node.height) / 2;
+                    return Math.hypot(x - c.x, y - c.y) <= r;
+                }
+                if (node.type === 'diamond') {
+                    const c = getNodeCenter(node);
+                    return Math.abs(x - c.x) / (node.width / 2 || 1) + Math.abs(y - c.y) / (node.height / 2 || 1) <= 1;
+                }
+                return x >= node.x && x <= node.x + node.width && y >= node.y && y <= node.y + node.height;
+            }
+
+            function getIntersection(tab, edge, fromC, toC) {
+                const toNode = getNodeById(tab, edge.to);
+                if (!toNode) return null;
+                let startX = fromC.x, startY = fromC.y;
+                const et = edgeType(edge);
+                if ((et === 'polyline' || et === 'bezier') && edge.bendPoints && edge.bendPoints.length === 2) {
+                    const bp = edge.bendPoints[1];
+                    // 末端点被拖进目标形状内时，从它射向中心取不到边界交点，回退到源节点中心
+                    if (bp && !isPointInNode(toNode, bp.x, bp.y)) {
+                        startX = bp.x;
+                        startY = bp.y;
+                    }
+                }
+                const endX = toC.x, endY = toC.y;
+
+                if (toNode.type === 'circle') {
+                    const r = Math.min(toNode.width, toNode.height) / 2;
+                    return intersectCircle(startX, startY, endX, endY, toC.x, toC.y, r);
+                } else if (toNode.type === 'diamond') {
+                    return intersectDiamond(startX, startY, endX, endY, toNode);
+                } else {
+                    return intersectRect(startX, startY, endX, endY, toNode);
+                }
+            }
+
+            function addNode(tab, type, x, y, text) {
+                const width = type === 'circle' ? 80 : (type === 'diamond' ? 130 : 150);
+                const height = type === 'circle' ? 80 : (type === 'diamond' ? 100 : 60);
+
+                let maxNode = 0;
+                tab.nodes.forEach(n => {
+                    const m = /^node_(\d+)$/.exec(n.id);
+                    if (m) maxNode = Math.max(maxNode, parseInt(m[1], 10));
+                });
+                tab.nextNodeId = Math.max(tab.nextNodeId || 1, maxNode + 1);
+
+                const colors = DEFAULT_NODE_COLORS[type] || DEFAULT_NODE_COLORS.rect;
+                const node = {
+                    id: `node_${tab.nextNodeId++}`, type,
+                    x: x - width / 2, y: y - height / 2, width, height,
+                    text: text || (type === 'circle' ? '开始/结束' : (type === 'diamond' ? '分支' : '节点')),
+                    fillColor: colors.fill,
+                    borderColor: colors.border,
+                    linkToGraph: null
+                };
+
+                resetInteraction(tab);
+                tab.nodes.push(node);
+                setSelection(tab, { nodeId: node.id });
+                render(tab); saveAllToLocal(); return node;
+            }
+
+            function addEdge(tab, fromId, toId, label = '') {
+                if (fromId === toId) return false;
+                const newType = ['straight', 'polyline', 'bezier'].includes(tab.connectMode) ? tab.connectMode : 'straight';
+                const exists = tab.edges.some(e => e.from === fromId && e.to === toId && edgeType(e) === newType);
+                if (exists) return false;
+
+                let maxEdge = 0;
+                tab.edges.forEach(e => {
+                    const m = /^edge_(\d+)$/.exec(e.id);
+                    if (m) maxEdge = Math.max(maxEdge, parseInt(m[1], 10));
+                });
+                tab.nextEdgeId = Math.max(tab.nextEdgeId || 1, maxEdge + 1);
+
+                const edge = {
+                    id: `edge_${tab.nextEdgeId++}`, from: fromId, to: toId, label,
+                    type: newType, polyline: newType === 'polyline',
+                    bendPoints: newType === 'straight' ? null : [], manualBend: false,
+                    color: DEFAULT_EDGE_COLOR
+                };
+
+                resetInteraction(tab);
+                tab.edges.push(edge);
+                if (newType !== 'straight') edge.bendPoints = getBendPoints(tab, edge);
+
+                setSelection(tab, { edgeId: edge.id });
+
+                tab.connectMode = null; tab.connectSourceNodeId = null;
+                updateMenuButtons(tab); render(tab); saveAllToLocal(); return true;
+            }
+
+            function deleteSelected(tab) {
+                if (tab.selectedNodeId) {
+                    tab.edges = tab.edges.filter(e => e.from !== tab.selectedNodeId && e.to !== tab.selectedNodeId);
+                    tab.nodes = tab.nodes.filter(n => n.id !== tab.selectedNodeId);
+                    setSelection(tab, {}); saveAllToLocal();
+                } else if (tab.selectedEdgeId) {
+                    tab.edges = tab.edges.filter(e => e.id !== tab.selectedEdgeId);
+                    setSelection(tab, {}); saveAllToLocal();
+                }
+                render(tab);
+            }
+
+            function clearTab(tab) {
+                tab.nodes = []; tab.edges = [];
+                setSelection(tab, {});
+                resetInteraction(tab);
+                tab.connectMode = null; tab.connectSourceNodeId = null;
+                tab.canvasOffsetX = 0; tab.canvasOffsetY = 0;
+                tab.scale = 1;
+                updateMenuButtons(tab); render(tab); updateZoomIndicator(tab); saveAllToLocal();
+            }
+
+            function updateMenuButtons(tab) {
+                document.getElementById('straightLineBtn').classList.toggle('active-tool', tab.connectMode === 'straight');
+                document.getElementById('polylineBtn').classList.toggle('active-tool', tab.connectMode === 'polyline');
+                document.getElementById('bezierBtn').classList.toggle('active-tool', tab.connectMode === 'bezier');
+            }
+
+            // ★★★ 计算节点拖拽吸附：将节点边缘/中心对齐到其他节点或网格 ★★★
+            // 返回值：{ x, y, guides } —— 调整后的节点 x,y 和辅助线位置
+            function computeNodeSnap(tab, movingNode, proposedX, proposedY) {
+                const guides = { vx: null, vy: null, hx: null, hy: null };
+                let bestX = proposedX, bestY = proposedY;
+
+                // 候选值：节点左边、中心、右边（X）；上边、中心、下边（Y）
+                const moveX = [
+                    { offset: 0, key: 'left' },
+                    { offset: movingNode.width / 2, key: 'center' },
+                    { offset: movingNode.width, key: 'right' }
+                ];
+                const moveY = [
+                    { offset: 0, key: 'top' },
+                    { offset: movingNode.height / 2, key: 'middle' },
+                    { offset: movingNode.height, key: 'bottom' }
+                ];
+
+                // 收集其他节点的对齐候选值
+                const otherX = [];  // { value, type, node }
+                const otherY = [];
+                tab.nodes.forEach(n => {
+                    if (n.id === movingNode.id) return;
+                    otherX.push({ value: n.x, type: 'left', node: n });
+                    otherX.push({ value: n.x + n.width / 2, type: 'center', node: n });
+                    otherX.push({ value: n.x + n.width, type: 'right', node: n });
+                    otherY.push({ value: n.y, type: 'top', node: n });
+                    otherY.push({ value: n.y + n.height / 2, type: 'middle', node: n });
+                    otherY.push({ value: n.y + n.height, type: 'bottom', node: n });
+                });
+
+                // X方向吸附
+                let minDiffX = SNAP_THRESHOLD + 1;
+                moveX.forEach(mx => {
+                    const currentVal = proposedX + mx.offset;
+                    otherX.forEach(o => {
+                        const diff = Math.abs(currentVal - o.value);
+                        if (diff < minDiffX && diff <= SNAP_THRESHOLD) {
+                            minDiffX = diff;
+                            bestX = o.value - mx.offset;
+                            guides.vx = o.value;
+                        }
+                    });
+                });
+
+                // Y方向吸附
+                let minDiffY = SNAP_THRESHOLD + 1;
+                moveY.forEach(my => {
+                    const currentVal = proposedY + my.offset;
+                    otherY.forEach(o => {
+                        const diff = Math.abs(currentVal - o.value);
+                        if (diff < minDiffY && diff <= SNAP_THRESHOLD) {
+                            minDiffY = diff;
+                            bestY = o.value - my.offset;
+                            guides.vy = o.value;
+                        }
+                    });
+                });
+
+                // 如果没有节点对齐，尝试网格吸附（仅在拖拽时）
+                if (guides.vx === null) {
+                    const gridX = Math.round(proposedX / SNAP_GRID_SIZE) * SNAP_GRID_SIZE;
+                    if (Math.abs(proposedX - gridX) <= SNAP_THRESHOLD / 2) {
+                        bestX = gridX;
+                        guides.hx = gridX;
+                    }
+                }
+                if (guides.vy === null) {
+                    const gridY = Math.round(proposedY / SNAP_GRID_SIZE) * SNAP_GRID_SIZE;
+                    if (Math.abs(proposedY - gridY) <= SNAP_THRESHOLD / 2) {
+                        bestY = gridY;
+                        guides.hy = gridY;
+                    }
+                }
+
+                return { x: bestX, y: bestY, guides };
+            }
+
+            // ★★★ 计算折线拐点吸附：对齐到其他节点、其他拐点或网格 ★★★
+            function computeBendSnap(tab, movingEdge, bendIndex, proposedX, proposedY) {
+                const guides = { vx: null, vy: null, hx: null, hy: null };
+                let bestX = proposedX, bestY = proposedY;
+
+                // 收集候选值
+                const otherX = [];
+                const otherY = [];
+
+                // 其他节点的边和中心
+                tab.nodes.forEach(n => {
+                    otherX.push(n.x);
+                    otherX.push(n.x + n.width / 2);
+                    otherX.push(n.x + n.width);
+                    otherY.push(n.y);
+                    otherY.push(n.y + n.height / 2);
+                    otherY.push(n.y + n.height);
+                });
+
+                // 其他折线的拐点
+                tab.edges.forEach(e => {
+                    if (e.id === movingEdge.id) return;
+                    if (edgeType(e) !== 'straight' && e.bendPoints) {
+                        e.bendPoints.forEach(bp => {
+                            otherX.push(bp.x);
+                            otherY.push(bp.y);
+                        });
+                    }
+                });
+
+                // 本条折线自身另一个拐点（方便对齐同一X或Y）
+                if (movingEdge.bendPoints) {
+                    movingEdge.bendPoints.forEach((bp, i) => {
+                        if (i !== bendIndex) {
+                            otherX.push(bp.x);
+                            otherY.push(bp.y);
+                        }
+                    });
+                }
+
+                // X方向吸附
+                let minDiffX = SNAP_THRESHOLD + 1;
+                otherX.forEach(v => {
+                    const diff = Math.abs(proposedX - v);
+                    if (diff < minDiffX && diff <= SNAP_THRESHOLD) {
+                        minDiffX = diff;
+                        bestX = v;
+                        guides.vx = v;
+                    }
+                });
+
+                // Y方向吸附
+                let minDiffY = SNAP_THRESHOLD + 1;
+                otherY.forEach(v => {
+                    const diff = Math.abs(proposedY - v);
+                    if (diff < minDiffY && diff <= SNAP_THRESHOLD) {
+                        minDiffY = diff;
+                        bestY = v;
+                        guides.vy = v;
+                    }
+                });
+
+                // 网格吸附兜底
+                if (guides.vx === null) {
+                    const gridX = Math.round(proposedX / SNAP_GRID_SIZE) * SNAP_GRID_SIZE;
+                    if (Math.abs(proposedX - gridX) <= SNAP_THRESHOLD / 2) {
+                        bestX = gridX;
+                        guides.hx = gridX;
+                    }
+                }
+                if (guides.vy === null) {
+                    const gridY = Math.round(proposedY / SNAP_GRID_SIZE) * SNAP_GRID_SIZE;
+                    if (Math.abs(proposedY - gridY) <= SNAP_THRESHOLD / 2) {
+                        bestY = gridY;
+                        guides.hy = gridY;
+                    }
+                }
+
+                return { x: bestX, y: bestY, guides };
+            }
+
+            // ★★★ 渲染函数：边框颜色和连线颜色始终使用自定义颜色，选中时叠加橙色高亮环 ★★★
+            // 主题感知：canvas 内绘制不接受 CSS 变量，用真实色值随主题切换
+        function themeColors() {
+            const light = document.body.classList.contains('light');
+            return light
+                ? { bg: '#f0f4fc', text: '#1e293b', edge: '#64748b', badge: '#ffffff', badgeStroke: '#f0f4fc' }
+                : { bg: '#0a0f1f', text: '#e0e0e0', edge: '#94a3b8', badge: '#ffffff', badgeStroke: '#0a0f1f' };
+        }
+        function render(tab) {
+                if (!tab.ctx || !tab.canvas) return;
+
+                if (tab.selectedNodeId && tab.selectedEdgeId) {
+                    setSelection(tab, { nodeId: tab.selectedNodeId });
+                }
+                if (tab.selectedNodeId && !getNodeById(tab, tab.selectedNodeId)) {
+                    setSelection(tab, {});
+                }
+                if (tab.selectedEdgeId && !getEdgeById(tab, tab.selectedEdgeId)) {
+                    setSelection(tab, {});
+                }
+
+                const ctx = tab.ctx; const canvas = tab.canvas;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = themeColors().bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.strokeStyle = 'rgba(42,52,82,0.4)'; ctx.lineWidth = 1;
+                const step = 30;
+                const gridStep = step * tab.scale;
+                const offX = ((tab.canvasOffsetX % gridStep) + gridStep) % gridStep;
+                const offY = ((tab.canvasOffsetY % gridStep) + gridStep) % gridStep;
+                for (let x = offX; x <= canvas.width; x += gridStep) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+                for (let y = offY; y <= canvas.height; y += gridStep) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+
+                ctx.save();
+                ctx.translate(tab.canvasOffsetX, tab.canvasOffsetY);
+                ctx.scale(tab.scale, tab.scale);
+
+                // 绘制连线
+                tab.edges.forEach(edge => {
+                    const fromNode = getNodeById(tab, edge.from);
+                    const toNode = getNodeById(tab, edge.to);
+                    if (!fromNode || !toNode) return;
+                    const fromC = getNodeCenter(fromNode);
+                    const toC = getNodeCenter(toNode);
+                    const isSelected = tab.selectedEdgeId === edge.id;
+                    const layoutKey = fromC.x + ',' + fromC.y + '|' + toC.x + ',' + toC.y;
+
+                    let bendPoints = edge.bendPoints;
+                    const et = edgeType(edge);
+                    if (et === 'polyline') {
+                        if (!bendPoints || bendPoints.length !== 2) {
+                            bendPoints = getBendPoints(tab, edge);
+                            edge.bendPoints = bendPoints; edge.manualBend = false; edge._layoutKey = layoutKey;
+                        } else if (!edge.manualBend && edge._layoutKey !== layoutKey) {
+                            bendPoints[0].y = fromC.y;
+                            bendPoints[1].y = toC.y;
+                            const midX = (fromC.x + toC.x) / 2;
+                            bendPoints[0].x = midX; bendPoints[1].x = midX;
+                            edge._layoutKey = layoutKey;
+                        }
+                    } else if (et === 'bezier') {
+                        if (!bendPoints || bendPoints.length !== 2) {
+                            bendPoints = getBezierControls(tab, edge);
+                            edge.bendPoints = bendPoints; edge.manualBend = false; edge._layoutKey = layoutKey;
+                        } else if (!edge.manualBend && edge._layoutKey !== layoutKey) {
+                            const ctrl = getBezierControls(tab, edge);
+                            bendPoints[0].x = ctrl[0].x; bendPoints[0].y = ctrl[0].y;
+                            bendPoints[1].x = ctrl[1].x; bendPoints[1].y = ctrl[1].y;
+                            edge._layoutKey = layoutKey;
+                        }
+                    }
+
+                    const intersection = getIntersection(tab, edge, fromC, toC);
+                    let endX = toC.x, endY = toC.y;
+                    if (intersection && intersection.t < 1) {
+                        endX = intersection.x;
+                        endY = intersection.y;
+                    }
+
+                    const lineColor = isValidColor(edge.color) ? edge.color : DEFAULT_EDGE_COLOR;
+
+                    ctx.beginPath();
+                    if (et === 'bezier' && bendPoints && bendPoints.length === 2) {
+                        ctx.moveTo(fromC.x, fromC.y);
+                        ctx.bezierCurveTo(bendPoints[0].x, bendPoints[0].y, bendPoints[1].x, bendPoints[1].y, endX, endY);
+                    } else if (et === 'polyline' && bendPoints && bendPoints.length === 2) {
+                        ctx.moveTo(fromC.x, fromC.y);
+                        ctx.lineTo(bendPoints[0].x, bendPoints[0].y);
+                        ctx.lineTo(bendPoints[1].x, bendPoints[1].y);
+                        ctx.lineTo(endX, endY);
+                    } else {
+                        ctx.moveTo(fromC.x, fromC.y);
+                        ctx.lineTo(endX, endY);
+                    }
+                    ctx.strokeStyle = lineColor;
+                    ctx.lineWidth = isSelected ? 3.5 : 2.5;
+                    ctx.stroke();
+
+                    if (isSelected) {
+                        ctx.save();
+                        ctx.strokeStyle = SELECTED_EDGE_COLOR;
+                        ctx.lineWidth = 7;
+                        ctx.globalAlpha = 0.22;
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    if (edge.label) {
+                        let lx, ly;
+                        if ((et === 'polyline' || et === 'bezier') && bendPoints && bendPoints.length === 2) {
+                            if (et === 'bezier') {
+                                const mid = bezierPoint(fromC, bendPoints[0], bendPoints[1], toC, 0.5);
+                                lx = mid.x; ly = mid.y;
+                            } else {
+                                lx = (bendPoints[0].x + bendPoints[1].x) / 2;
+                                ly = (bendPoints[0].y + bendPoints[1].y) / 2;
+                            }
+                        } else {
+                            lx = (fromC.x + toC.x) / 2;
+                            ly = (fromC.y + toC.y) / 2;
+                        }
+                        ctx.font = '500 12px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillStyle = themeColors().text;
+                        ctx.fillText(edge.label, lx, ly - 12);
+                    }
+
+                });
+
+                // 绘制节点
+                tab.nodes.forEach(node => {
+                    const fillColor = isValidColor(node.fillColor) ? node.fillColor : (DEFAULT_NODE_COLORS[node.type]?.fill || '#1e2a4a');
+                    const borderColor = isValidColor(node.borderColor) ? node.borderColor : (DEFAULT_NODE_COLORS[node.type]?.border || '#3b82f6');
+                    const isSelected = tab.selectedNodeId === node.id;
+                    const isConnectSource = tab.connectMode && tab.connectSourceNodeId === node.id;
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 12; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 2;
+                    if (node.type === 'circle') {
+                        const c = getNodeCenter(node); const r = Math.min(node.width, node.height) / 2;
+                        ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+                        ctx.fillStyle = fillColor; ctx.fill();
+                        ctx.strokeStyle = isConnectSource ? '#f97316' : borderColor;
+                        ctx.lineWidth = isConnectSource ? 4 : (isSelected ? 3.5 : 2.5); ctx.stroke();
+                        if (isSelected && !isConnectSource) {
+                            ctx.save();
+                            ctx.shadowColor = '#e67e22'; ctx.shadowBlur = 14;
+                            ctx.strokeStyle = '#e67e22'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.75;
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                        ctx.fillStyle = themeColors().badge; ctx.font = '500 14px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText(node.text || '开始/结束', c.x, c.y);
+                    } else if (node.type === 'diamond') {
+                        const c = getNodeCenter(node);
+                        ctx.beginPath();
+                        ctx.moveTo(c.x, node.y); ctx.lineTo(node.x + node.width, c.y);
+                        ctx.lineTo(c.x, node.y + node.height); ctx.lineTo(node.x, c.y); ctx.closePath();
+                        ctx.fillStyle = fillColor; ctx.fill();
+                        ctx.strokeStyle = isConnectSource ? '#f97316' : borderColor;
+                        ctx.lineWidth = isConnectSource ? 4 : (isSelected ? 3.5 : 2.5); ctx.stroke();
+                        if (isSelected && !isConnectSource) {
+                            ctx.save();
+                            ctx.shadowColor = '#e67e22'; ctx.shadowBlur = 14;
+                            ctx.strokeStyle = '#e67e22'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.75;
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                        ctx.fillStyle = themeColors().badge; ctx.font = '500 13px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText(node.text || '分支', c.x, c.y);
+                    } else {
+                        ctx.beginPath(); ctx.roundRect(node.x, node.y, node.width, node.height, 12);
+                        ctx.fillStyle = fillColor; ctx.fill();
+                        ctx.strokeStyle = isConnectSource ? '#f97316' : borderColor;
+                        ctx.lineWidth = isConnectSource ? 4 : (isSelected ? 3.5 : 2.5); ctx.stroke();
+                        if (isSelected && !isConnectSource) {
+                            ctx.save();
+                            ctx.shadowColor = '#e67e22'; ctx.shadowBlur = 14;
+                            ctx.strokeStyle = '#e67e22'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.75;
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                        ctx.fillStyle = themeColors().badge; ctx.font = '500 14px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText(node.text || '节点', node.x + node.width / 2, node.y + node.height / 2);
+                    }
+                    ctx.restore();
+
+                    // 跳转角标：有 linkToGraph 的节点右上角画跳转圆标
+                    if (node.linkToGraph) {
+                        const bp = getLinkBadgePos(node);
+                        const target = tabs.find(t => String(t.id) === String(node.linkToGraph));
+                        ctx.beginPath(); ctx.arc(bp.x, bp.y, 9, 0, Math.PI * 2);
+                        ctx.fillStyle = target ? '#4c9aff' : '#5a6070'; ctx.fill();
+                        ctx.strokeStyle = themeColors().badgeStroke; ctx.lineWidth = 2; ctx.stroke();
+                        ctx.fillStyle = themeColors().badge; ctx.font = '600 11px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText('↗', bp.x, bp.y + 0.5);
+                    }
+                });
+
+                // 绘制箭头
+                tab.edges.forEach(edge => {
+                    const fromNode = getNodeById(tab, edge.from);
+                    const toNode = getNodeById(tab, edge.to);
+                    if (!fromNode || !toNode) return;
+                    const fromC = getNodeCenter(fromNode);
+                    const toC = getNodeCenter(toNode);
+                    const isSelected = tab.selectedEdgeId === edge.id;
+
+                    const intersection = getIntersection(tab, edge, fromC, toC);
+                    if (!intersection) return;
+
+                    const et = edgeType(edge);
+                    let angle;
+                    if (et === 'bezier' && edge.bendPoints && edge.bendPoints.length === 2) {
+                        // 贝塞尔末端切线方向 = 终点 - 第二控制点；控制点异常时回退到指向中心，避免箭头反向钻进形状
+                        const c2 = edge.bendPoints[1];
+                        const tx = intersection.x - c2.x, ty = intersection.y - c2.y;
+                        const cx = toC.x - intersection.x, cy = toC.y - intersection.y;
+                        if (Math.hypot(tx, ty) >= 1 && tx * cx + ty * cy > 0) {
+                            angle = Math.atan2(ty, tx);
+                        } else {
+                            angle = Math.atan2(cy, cx);
+                        }
+                    } else {
+                        angle = Math.atan2(toC.y - intersection.y, toC.x - intersection.x);
+                    }
+                    const arrowSize = 14;
+                    const tipX = intersection.x;
+                    const tipY = intersection.y;
+                    const baseX = tipX - arrowSize * Math.cos(angle);
+                    const baseY = tipY - arrowSize * Math.sin(angle);
+                    const wingOff = arrowSize * 0.45;
+                    const wingX1 = baseX + wingOff * Math.cos(angle - Math.PI / 2.5);
+                    const wingY1 = baseY + wingOff * Math.sin(angle - Math.PI / 2.5);
+                    const wingX2 = baseX + wingOff * Math.cos(angle + Math.PI / 2.5);
+                    const wingY2 = baseY + wingOff * Math.sin(angle + Math.PI / 2.5);
+
+                    const arrowColor = isValidColor(edge.color) ? edge.color : DEFAULT_EDGE_COLOR;
+
+                    ctx.beginPath();
+                    ctx.moveTo(tipX, tipY);
+                    ctx.lineTo(wingX1, wingY1);
+                    ctx.lineTo(wingX2, wingY2);
+                    ctx.closePath();
+                    ctx.fillStyle = arrowColor;
+                    ctx.fill();
+                    ctx.strokeStyle = arrowColor;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    if (isSelected) {
+                        ctx.save();
+                        ctx.globalAlpha = 0.35;
+                        ctx.strokeStyle = SELECTED_EDGE_COLOR;
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                });
+
+                // ★★★ 绘制吸附辅助线（虚线） ★★★
+                if (tab.snapGuides) {
+                    const sg = tab.snapGuides;
+                    ctx.save();
+                    ctx.setLineDash([6, 4]);
+                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = 'rgba(76, 154, 255, 0.7)';
+                    if (sg.vx !== null) {
+                        ctx.beginPath();
+                        ctx.moveTo(sg.vx, -10000);
+                        ctx.lineTo(sg.vx, 10000);
+                        ctx.stroke();
+                    }
+                    if (sg.vy !== null) {
+                        ctx.beginPath();
+                        ctx.moveTo(-10000, sg.vy);
+                        ctx.lineTo(10000, sg.vy);
+                        ctx.stroke();
+                    }
+                    if (sg.hx !== null) {
+                        ctx.beginPath();
+                        ctx.moveTo(sg.hx, -10000);
+                        ctx.lineTo(sg.hx, 10000);
+                        ctx.stroke();
+                    }
+                    if (sg.hy !== null) {
+                        ctx.beginPath();
+                        ctx.moveTo(-10000, sg.hy);
+                        ctx.lineTo(10000, sg.hy);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // ★★★ 控制点/折点手柄：所有形状与吸附线之后绘制，始终在最上层 ★★★
+                tab.edges.forEach(edge => {
+                    if (tab.selectedEdgeId !== edge.id || edgeType(edge) === 'straight') return;
+                    const pts = edge.bendPoints;
+                    if (!Array.isArray(pts)) return;
+                    pts.forEach(bp => {
+                        if (!bp || !Number.isFinite(Number(bp.x)) || !Number.isFinite(Number(bp.y))) return;
+                        ctx.beginPath(); ctx.arc(bp.x, bp.y, 6, 0, Math.PI * 2);
+                        ctx.fillStyle = '#ffffff'; ctx.fill();
+                        ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.5; ctx.stroke();
+                    });
+                });
+
+                // 临时连线
+                if (tab.connectMode && tab.connectSourceNodeId) {
+                    const sourceNode = getNodeById(tab, tab.connectSourceNodeId);
+                    if (sourceNode) {
+                        const sourceC = getNodeCenter(sourceNode);
+                        const canvasPos = screenToCanvas(tab, mousePos.x, mousePos.y);
+                        ctx.beginPath();
+                        if (tab.connectMode === 'bezier') {
+                            const span = Math.abs(canvasPos.y - sourceC.y) || 120;
+                            ctx.moveTo(sourceC.x, sourceC.y);
+                            ctx.bezierCurveTo(sourceC.x, sourceC.y + span * 0.4, canvasPos.x, canvasPos.y - span * 0.4, canvasPos.x, canvasPos.y);
+                        } else if (tab.connectMode === 'polyline') {
+                            const midX = (sourceC.x + canvasPos.x) / 2;
+                            ctx.moveTo(sourceC.x, sourceC.y);
+                            ctx.lineTo(midX, sourceC.y);
+                            ctx.lineTo(midX, canvasPos.y);
+                            ctx.lineTo(canvasPos.x, canvasPos.y);
+                        } else {
+                            ctx.moveTo(sourceC.x, sourceC.y);
+                            ctx.lineTo(canvasPos.x, canvasPos.y);
+                        }
+                        ctx.strokeStyle = themeColors().edge; ctx.lineWidth = 2;
+                        ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+                        const angle = Math.atan2(canvasPos.y - sourceC.y, canvasPos.x - sourceC.x);
+                        const tipX = canvasPos.x, tipY = canvasPos.y;
+                        const baseX = tipX - 14 * Math.cos(angle);
+                        const baseY = tipY - 14 * Math.sin(angle);
+                        const wingOff = 6;
+                        ctx.beginPath();
+                        ctx.moveTo(tipX, tipY);
+                        ctx.lineTo(baseX + wingOff * Math.cos(angle - Math.PI / 2.5), baseY + wingOff * Math.sin(angle - Math.PI / 2.5));
+                        ctx.lineTo(baseX + wingOff * Math.cos(angle + Math.PI / 2.5), baseY + wingOff * Math.sin(angle + Math.PI / 2.5));
+                        ctx.closePath();
+                        ctx.fillStyle = themeColors().edge;
+                        ctx.fill();
+                    }
+                }
+
+                ctx.restore();
+            }
+
+            function screenToCanvas(tab, sx, sy) {
+                return {
+                    x: (sx - tab.canvasOffsetX) / tab.scale,
+                    y: (sy - tab.canvasOffsetY) / tab.scale
+                };
+            }
+            function getActiveTab() { return tabs.find(t => t.id === activeTabId); }
+
+            function initCanvasEvents(tab) {
+                const canvas = tab.canvas;
+                function getEventPos(e) {
+                    const rect = canvas.getBoundingClientRect();
+                    const scaleX = canvas.width / rect.width;
+                    const scaleY = canvas.height / rect.height;
+                    return { sx: (e.clientX - rect.left) * scaleX, sy: (e.clientY - rect.top) * scaleY };
+                }
+                canvas.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    if (e.button !== 0) return;
+                    const { sx, sy } = getEventPos(e);
+                    const cp = screenToCanvas(tab, sx, sy);
+                    const clickedNode = getNodeAtPosition(tab, cp.x, cp.y);
+                    const clickedEdge = getEdgeAtPosition(tab, cp.x, cp.y);
+
+                    if (tab.selectedEdgeId && !tab.connectMode) {
+                        const edge = getEdgeById(tab, tab.selectedEdgeId);
+                        if (edge && edgeType(edge) !== 'straight' && edge.bendPoints) {
+                            for (let i = 0; i < edge.bendPoints.length; i++) {
+                                if (Math.hypot(cp.x - edge.bendPoints[i].x, cp.y - edge.bendPoints[i].y) <= 15) {
+                                    tab.dragBendEdgeId = edge.id; tab.dragBendIndex = i; return;
+                                }
+                            }
+                        }
+                    }
+
+                    const badgeNode = !tab.connectMode ? getLinkBadgeAtPosition(tab, cp.x, cp.y) : null;
+                    if (badgeNode) {
+                        const target = tabs.find(t => String(t.id) === String(badgeNode.linkToGraph));
+                        if (target) { switchTab(target.id); showTip(`已跳转到「${target.name}」`); }
+                        else showTip('目标子图不存在，跳转已取消');
+                        return;
+                    }
+
+                    if (tab.connectMode) {
+                        if (clickedNode) {
+                            if (!tab.connectSourceNodeId) {
+                                tab.connectSourceNodeId = clickedNode.id;
+                                setSelection(tab, { nodeId: clickedNode.id });
+                            } else {
+                                if (tab.connectSourceNodeId !== clickedNode.id) addEdge(tab, tab.connectSourceNodeId, clickedNode.id);
+                                else tab.connectSourceNodeId = null;
+                            }
+                            render(tab);
+                        }
+                        return;
+                    }
+
+                    if (clickedNode) {
+                        setSelection(tab, { nodeId: clickedNode.id });
+                        tab.isDraggingNode = true;
+                        tab.dragNodeId = clickedNode.id;
+                        tab.dragOffsetX = cp.x - clickedNode.x; tab.dragOffsetY = cp.y - clickedNode.y;
+                        render(tab);
+                    } else if (clickedEdge) {
+                        setSelection(tab, { edgeId: clickedEdge.id });
+                        render(tab);
+                    } else {
+                        setSelection(tab, {});
+                        tab.isPanning = true; tab.panStartX = e.clientX; tab.panStartY = e.clientY;
+                        tab.panStartOffsetX = tab.canvasOffsetX; tab.panStartOffsetY = tab.canvasOffsetY;
+                        render(tab);
+                    }
+                });
+
+                canvas.addEventListener('mousemove', (e) => {
+                    const { sx, sy } = getEventPos(e);
+                    mousePos = { x: sx, y: sy };
+                    if (tab.isPanning) {
+                        tab.canvasOffsetX = tab.panStartOffsetX + (e.clientX - tab.panStartX);
+                        tab.canvasOffsetY = tab.panStartOffsetY + (e.clientY - tab.panStartY);
+                        render(tab); return;
+                    }
+                    const cp = screenToCanvas(tab, sx, sy);
+                    if (tab.isDraggingNode && tab.dragNodeId) {
+                        const node = getNodeById(tab, tab.dragNodeId);
+                        if (node) {
+                            const proposedX = cp.x - tab.dragOffsetX;
+                            const proposedY = cp.y - tab.dragOffsetY;
+                            // ★ 计算吸附
+                            const snap = computeNodeSnap(tab, node, proposedX, proposedY);
+                            node.x = snap.x;
+                            node.y = snap.y;
+                            tab.snapGuides = snap.guides;
+                            render(tab); saveAllToLocal();
+                        }
+                    } else if (tab.dragBendEdgeId && tab.dragBendIndex >= 0) {
+                        const edge = getEdgeById(tab, tab.dragBendEdgeId);
+                        if (edge?.bendPoints?.[tab.dragBendIndex]) {
+                            // ★ 计算折线拐点吸附
+                            const snap = computeBendSnap(tab, edge, tab.dragBendIndex, cp.x, cp.y);
+                            edge.bendPoints[tab.dragBendIndex].x = snap.x;
+                            edge.bendPoints[tab.dragBendIndex].y = snap.y;
+                            edge.manualBend = true;
+                            tab.snapGuides = snap.guides;
+                            render(tab); saveAllToLocal();
+                        }
+                    } else if (tab.connectMode && tab.connectSourceNodeId) { render(tab); }
+                });
+
+                canvas.addEventListener('mouseup', () => {
+                    if (tab.isPanning) { tab.isPanning = false; saveAllToLocal(); }
+                    tab.isDraggingNode = false; tab.dragNodeId = null;
+                    tab.dragBendEdgeId = null; tab.dragBendIndex = -1;
+                    clearSnapGuides(tab);
+                    render(tab);
+                });
+                canvas.addEventListener('mouseleave', () => {
+                    if (tab.isPanning) { tab.isPanning = false; saveAllToLocal(); }
+                    tab.isDraggingNode = false; tab.dragNodeId = null;
+                    tab.dragBendEdgeId = null; tab.dragBendIndex = -1;
+                    clearSnapGuides(tab);
+                    render(tab);
+                });
+                canvas.addEventListener('dblclick', (e) => {
+                    const { sx, sy } = getEventPos(e);
+                    const cp = screenToCanvas(tab, sx, sy);
+                    const node = getNodeAtPosition(tab, cp.x, cp.y);
+                    const edge = getEdgeAtPosition(tab, cp.x, cp.y);
+                    if (node) editNodeText(tab, node); else if (edge) editEdgeLabel(tab, edge);
+                });
+                canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+                canvas.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    const { sx, sy } = getEventPos(e);
+
+                    const before = screenToCanvas(tab, sx, sy);
+
+                    const zoomFactor = e.deltaY < 0 ? WHEEL_FACTOR : 1 / WHEEL_FACTOR;
+                    const newScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, tab.scale * zoomFactor));
+                    if (newScale === tab.scale) return;
+                    tab.scale = newScale;
+
+                    tab.canvasOffsetX = sx - before.x * tab.scale;
+                    tab.canvasOffsetY = sy - before.y * tab.scale;
+
+                    render(tab);
+                    updateZoomIndicator(tab);
+                    saveAllToLocal();
+                }, { passive: false });
+            }
+
+            function editNodeText(tab, node) {
+                const input = document.createElement('input');
+                input.type = 'text'; input.value = node.text || '';
+                input.style.cssText = 'position:fixed;z-index:1001;border:2px solid #3b82f6;border-radius:10px;padding:6px 12px;font-size:14px;background:#1a1f2e;color:#fff;outline:none;';
+                const canvasRect = tab.canvas.getBoundingClientRect();
+                input.style.left = `${canvasRect.left + tab.canvasOffsetX + (node.x + 10) * tab.scale}px`;
+                input.style.top = `${canvasRect.top + tab.canvasOffsetY + (node.y + node.height / 2 - 15) * tab.scale}px`;
+                input.style.width = `${Math.max(60, (node.width - 20) * tab.scale)}px`;
+                document.body.appendChild(input); input.focus(); input.select();
+                const finish = () => { node.text = input.value.trim() || '节点'; document.body.removeChild(input); render(tab); saveAllToLocal(); };
+                input.addEventListener('blur', finish);
+                input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = node.text || ''; input.blur(); } });
+            }
+
+            function editEdgeLabel(tab, edge) {
+                const input = document.createElement('input');
+                input.type = 'text'; input.value = edge.label || '';
+                input.style.cssText = 'position:fixed;z-index:1001;border:2px solid #f59e0b;border-radius:10px;padding:4px 10px;font-size:13px;background:#1a1f2e;color:#fff;outline:none;';
+                const fromNode = getNodeById(tab, edge.from), toNode = getNodeById(tab, edge.to);
+                if (fromNode && toNode) {
+                    const fromC = getNodeCenter(fromNode), toC = getNodeCenter(toNode);
+                    let lx, ly;
+                    const et = edgeType(edge);
+                    if ((et === 'polyline' || et === 'bezier') && edge.bendPoints?.length === 2) {
+                        if (et === 'bezier') {
+                            const mid = bezierPoint(fromC, edge.bendPoints[0], edge.bendPoints[1], toC, 0.5);
+                            lx = mid.x; ly = mid.y;
+                        } else {
+                            lx = (edge.bendPoints[0].x + edge.bendPoints[1].x) / 2;
+                            ly = (edge.bendPoints[0].y + edge.bendPoints[1].y) / 2;
+                        }
+                    } else {
+                        lx = (fromC.x + toC.x) / 2; ly = (fromC.y + toC.y) / 2;
+                    }
+                    const canvasRect = tab.canvas.getBoundingClientRect();
+                    input.style.left = `${canvasRect.left + tab.canvasOffsetX + (lx - 50) * tab.scale}px`;
+                    input.style.top = `${canvasRect.top + tab.canvasOffsetY + (ly - 18) * tab.scale}px`;
+                    input.style.width = `${Math.max(60, 100 * tab.scale)}px`;
+                }
+                document.body.appendChild(input); input.focus(); input.select();
+                const finish = () => { edge.label = input.value.trim(); document.body.removeChild(input); render(tab); saveAllToLocal(); };
+                input.addEventListener('blur', finish);
+                input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = edge.label || ''; input.blur(); } });
+            }
+
+            function exportTabJson(tab) {
+                return {
+                    version: '2.1', canvasName: tab.name,
+                    canvasOffset: { x: tab.canvasOffsetX, y: tab.canvasOffsetY },
+                    scale: tab.scale,
+                    nodes: tab.nodes.map(n => ({ 
+                        id: n.id, type: n.type, text: n.text || '', 
+                        x: n.x, y: n.y, width: n.width, height: n.height, 
+                        fillColor: n.fillColor, 
+                        borderColor: n.borderColor,
+                        linkToGraph: n.linkToGraph || null
+                    })),
+                    edges: tab.edges.map(e => ({
+                        id: e.id, from: e.from, to: e.to, 
+                        type: edgeType(e),
+                        polyline: edgeType(e) === 'polyline',
+                        label: e.label || '', 
+                        bendPoints: edgeType(e) === 'straight' ? null : e.bendPoints, 
+                        manualBend: !!e.manualBend,
+                        color: e.color || DEFAULT_EDGE_COLOR
+                    }))
+                };
+            }
+
+            function downloadJSON(data, filename) {
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob); const a = document.createElement('a');
+                a.href = url; a.download = filename; a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            function exportPackJson() {
+                return {
+                    format: 'huogong-pack', version: '1.0',
+                    tabs: tabs.map(t => ({
+                        id: t.id, name: t.name, parentId: t.parentId ?? null,
+                        nodes: t.nodes, edges: t.edges,
+                        nextNodeId: t.nextNodeId, nextEdgeId: t.nextEdgeId,
+                        canvasOffsetX: t.canvasOffsetX, canvasOffsetY: t.canvasOffsetY, scale: t.scale
+                    })),
+                    activeTabId, nextTabId
+                };
+            }
+
+            function importPackJson(jsonStr) {
+                const data = JSON.parse(jsonStr);
+                if (data.format !== 'huogong-pack' || !Array.isArray(data.tabs) || data.tabs.length === 0) {
+                    showTip('无效的多图包'); return false;
+                }
+                const existingIds = new Set(tabs.map(t => t.id));
+                const idMap = {};
+                let nextId = Math.max(0, ...existingIds, ...data.tabs.map(t => Number(t.id) || 0)) + 1;
+                data.tabs.forEach(t => {
+                    const oldId = Number(t.id);
+                    idMap[oldId] = existingIds.has(oldId) ? nextId++ : oldId;
+                });
+                const validIds = new Set(Object.values(idMap));
+                const addedTabs = [];
+                data.tabs.forEach(t => {
+                    const tab = createTab(t.name);
+                    tab.id = idMap[Number(t.id)];
+                    tab.parentId = validIds.has(idMap[Number(t.parentId)]) ? idMap[Number(t.parentId)] : null;
+                    tab.nodes = (t.nodes || []).map(n => {
+                        const type = ['rect', 'circle', 'diamond'].includes(n.type) ? n.type : 'rect';
+                        const node = {
+                            id: n.id, type, text: n.text || '节点',
+                            x: numOr(n.x, 100), y: numOr(n.y, 100),
+                            width: Math.max(20, numOr(n.width, 150)),
+                            height: Math.max(20, numOr(n.height, 60)),
+                            fillColor: isValidColor(n.fillColor) ? n.fillColor : DEFAULT_NODE_COLORS[type].fill,
+                            borderColor: isValidColor(n.borderColor) ? n.borderColor : DEFAULT_NODE_COLORS[type].border
+                        };
+                        if (typeof n.linkToGraph === 'string' && validIds.has(idMap[parseInt(n.linkToGraph, 10)])) {
+                            node.linkToGraph = String(idMap[parseInt(n.linkToGraph, 10)]);
+                        }
+                        return node;
+                    });
+                    tab.edges = (t.edges || []).map(normalizeEdgeData);
+                    ensureUniqueIds(tab);
+                    tab.canvasOffsetX = numOr(t.canvasOffsetX, 0);
+                    tab.canvasOffsetY = numOr(t.canvasOffsetY, 0);
+                    tab.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, numOr(t.scale, 1)));
+                    tab.nextNodeId = t.nextNodeId || tab.nextNodeId;
+                    tab.nextEdgeId = t.nextEdgeId || tab.nextEdgeId;
+                    createCanvasDOM(tab); addTabButton(tab);
+                    addedTabs.push(tab);
+                });
+                nextTabId = Math.max(nextTabId, Math.max(0, ...tabs.map(t => t.id)) + 1);
+                const target = addedTabs.find(t => t.id === idMap[Number(data.activeTabId)]) || addedTabs[0];
+                switchTab(target.id);
+                saveAllToLocal();
+                showTip(`已追加导入 ${addedTabs.length} 张图（共 ${tabs.length} 张）`);
+                return true;
+            }
+
+            async function exportTabImage(tab) {
+                if (typeof html2canvas !== 'function') {
+                    showTip('图片导出不可用：绘图组件未加载（网络异常或 CDN 不可达）。JSON／整包导出不受影响', 3500);
+                    return;
+                }
+                try {
+                    const canvas = await html2canvas(tab.wrapper, { backgroundColor: '#0a0f1c', scale: 2 });
+                    const link = document.createElement('a'); link.download = `赤壁流程图_${tab.name}_${Date.now()}.png`;
+                    link.href = canvas.toDataURL(); link.click(); showTip('图片导出成功');
+                } catch (e) {
+                    showTip('图片导出失败：绘图组件运行出错（' + (e && e.message ? e.message : '未知错误') + '）。JSON／整包导出不受影响', 3500);
+                }
+            }
+
+            function numOr(v, d) { return Number.isFinite(Number(v)) ? Number(v) : d; }
+
+            // 统一连线类型：type 为唯一真相，polyline 布尔用于兼容旧数据
+            function edgeType(e) {
+                if (e.type === 'polyline' || e.type === 'bezier') return e.type;
+                if (e.type === 'straight') return 'straight';
+                return e.polyline === true ? 'polyline' : 'straight';
+            }
+            function typeLabel(t) { return t === 'bezier' ? '贝塞尔' : (t === 'polyline' ? '折线' : '直线'); }
+            // 贝塞尔默认控制点：沿两端垂直方向外扩
+            function getBezierControls(tab, edge) {
+                const fromNode = getNodeById(tab, edge.from), toNode = getNodeById(tab, edge.to);
+                if (!fromNode || !toNode) return [];
+                const fromC = getNodeCenter(fromNode), toC = getNodeCenter(toNode);
+                const span = Math.abs(toC.y - fromC.y) || 120;
+                return [
+                    { x: fromC.x, y: fromC.y + span * 0.4 },
+                    { x: toC.x, y: toC.y - span * 0.4 }
+                ];
+            }
+            // 采样贝塞尔曲线用于命中检测
+            function bezierPoint(p0, c1, c2, p1, t) {
+                const mt = 1 - t;
+                return {
+                    x: mt*mt*mt*p0.x + 3*mt*mt*t*c1.x + 3*mt*t*t*c2.x + t*t*t*p1.x,
+                    y: mt*mt*mt*p0.y + 3*mt*mt*t*c1.y + 3*mt*t*t*c2.y + t*t*t*p1.y
+                };
+            }
+
+            function normalizeEdgeData(e) {
+                const t = ['straight', 'polyline', 'bezier'].includes(e.type)
+                    ? e.type : (e.polyline === true ? 'polyline' : 'straight');
+                let bendPoints = null;
+                if (t !== 'straight' && Array.isArray(e.bendPoints) && e.bendPoints.length >= 2 &&
+                    e.bendPoints.slice(0, 2).every(pt => pt && Number.isFinite(Number(pt.x)) && Number.isFinite(Number(pt.y)))) {
+                    bendPoints = [
+                        { x: Number(e.bendPoints[0].x), y: Number(e.bendPoints[0].y) },
+                        { x: Number(e.bendPoints[1].x), y: Number(e.bendPoints[1].y) }
+                    ];
+                }
+                return {
+                    id: e.id, from: e.from, to: e.to, label: e.label || '',
+                    type: t, polyline: t === 'polyline', bendPoints,
+                    manualBend: e.manualBend === true,
+                    color: isValidColor(e.color) ? e.color : DEFAULT_EDGE_COLOR
+                };
+            }
+
+            function importTabJson(tab, jsonStr) {
+                try {
+                    const data = JSON.parse(jsonStr);
+                    if (!data.nodes || !Array.isArray(data.nodes) || !data.edges || !Array.isArray(data.edges)) {
+                        showTip('无效JSON');
+                        return;
+                    }
+                    // 追加为新标签，不影响当前及其他画布
+                    const newTab = createTab(data.canvasName || '导入画布');
+                    tab = newTab;
+                    tab.nodes = data.nodes.map(n => {
+                        const type = ['rect', 'circle', 'diamond'].includes(n.type) ? n.type : 'rect';
+                        const defaults = DEFAULT_NODE_COLORS[type];
+                        const node = {
+                            id: n.id, type, text: n.text || '节点',
+                            x: numOr(n.x, 100), y: numOr(n.y, 100),
+                            width: Math.max(20, numOr(n.width, 150)),
+                            height: Math.max(20, numOr(n.height, 60)),
+                            fillColor: isValidColor(n.fillColor) ? n.fillColor : defaults.fill,
+                            borderColor: isValidColor(n.borderColor) ? n.borderColor : defaults.border
+                        };
+                        if (typeof n.linkToGraph === 'string' && n.linkToGraph) node.linkToGraph = n.linkToGraph;
+                        return node;
+                    });
+                    // 单图导入新建 tab 会重新分配 id，原 linkToGraph 指向的图未必存在。
+                    // 与整包导入保持一致：只保留指向有效 tab 的跳转，其余剔除并提示，避免跳空图。
+                    const validIds = new Set(tabs.map(t => t.id));
+                    let droppedLinks = 0;
+                    tab.nodes.forEach(n => {
+                        if (n.linkToGraph && !validIds.has(parseInt(n.linkToGraph, 10))) {
+                            delete n.linkToGraph;
+                            droppedLinks++;
+                        }
+                    });
+                    tab.edges = data.edges.map(normalizeEdgeData);
+                    tab.canvasOffsetX = numOr(data.canvasOffset?.x, 0);
+                    tab.canvasOffsetY = numOr(data.canvasOffset?.y, 0);
+                    tab.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, numOr(data.scale, 1)));
+
+                    ensureUniqueIds(tab);
+
+                    setSelection(tab, {});
+                    createCanvasDOM(tab); addTabButton(tab); switchTab(tab.id);
+                    render(tab); updateZoomIndicator(tab); saveAllToLocal();
+                    showTip(droppedLinks > 0 ? `已追加为新画布；${droppedLinks} 处跳转目标不存在，已剔除` : '已追加为新画布');
+                } catch (e) { showTip('JSON解析失败'); }
+            }
+
+            function initMenu() {
+                const wrapper = document.getElementById('accordionMenuWrapper');
+                const triggerZone = document.getElementById('menuTriggerZone');
+                let hideTimeout = null;
+                triggerZone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); wrapper.classList.add('menu-visible'); });
+                triggerZone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => wrapper.classList.remove('menu-visible'), 200); });
+                wrapper.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); wrapper.classList.add('menu-visible'); });
+                wrapper.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => wrapper.classList.remove('menu-visible'), 300); });
+                document.addEventListener('mousemove', (e) => { if (e.clientX <= 60 && e.clientY > 60 && e.clientY < window.innerHeight - 20) { clearTimeout(hideTimeout); wrapper.classList.add('menu-visible'); } });
+            }
+
+            function initColorPanel() {
+                const presetColors = [
+                    '#1e2a4a', '#3b82f6', '#10b981', '#f59e0b', '#ef4444',
+                    '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#64748b',
+                    '#94a3b8', '#facc15', '#fb923c', '#a78bfa', '#f472b6'
+                ];
+
+                function buildSwatches(containerId, inputId, applyCallback) {
+                    const container = document.getElementById(containerId);
+                    const input = document.getElementById(inputId);
+                    container.innerHTML = '';
+                    presetColors.forEach(color => {
+                        const div = document.createElement('div');
+                        div.className = 'color-swatch';
+                        div.style.backgroundColor = color;
+                        div.dataset.color = color;
+                        div.addEventListener('click', () => {
+                            container.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+                            div.classList.add('selected');
+                            input.value = color;
+                            if (applyCallback) applyCallback(color);
+                        });
+                        container.appendChild(div);
+                    });
+                }
+
+                buildSwatches('fillSwatches', 'fillColorPicker', (color) => {
+                    const tab = getActiveTab();
+                    if (tab && tab.selectedNodeId) {
+                        const node = getNodeById(tab, tab.selectedNodeId);
+                        if (node) {
+                            node.fillColor = color;
+                            render(tab); saveAllToLocal();
+                            showTip('填充色已更新');
+                        }
+                    } else {
+                        showTip('请先选中一个节点');
+                    }
+                });
+
+                buildSwatches('borderSwatches', 'borderColorPicker', (color) => {
+                    const tab = getActiveTab();
+                    if (tab && tab.selectedNodeId) {
+                        const node = getNodeById(tab, tab.selectedNodeId);
+                        if (node) {
+                            node.borderColor = color;
+                            render(tab); saveAllToLocal();
+                            showTip('边框色已更新');
+                        }
+                    } else {
+                        showTip('请先选中一个节点');
+                    }
+                });
+
+                buildSwatches('edgeSwatches', 'edgeColorPicker', (color) => {
+                    const tab = getActiveTab();
+                    if (tab && tab.selectedEdgeId) {
+                        const edge = getEdgeById(tab, tab.selectedEdgeId);
+                        if (edge) {
+                            edge.color = color;
+                            render(tab); saveAllToLocal();
+                            showTip('连线颜色已更新');
+                        }
+                    } else {
+                        showTip('请先选中一条连线');
+                    }
+                });
+
+                document.getElementById('applyFillColor').addEventListener('click', () => {
+                    const color = document.getElementById('fillColorPicker').value;
+                    const tab = getActiveTab();
+                    if (tab && tab.selectedNodeId) {
+                        const node = getNodeById(tab, tab.selectedNodeId);
+                        if (node) { node.fillColor = color; render(tab); saveAllToLocal(); showTip('填充色已应用'); }
+                    } else showTip('请先选中一个节点');
+                });
+
+                document.getElementById('applyBorderColor').addEventListener('click', () => {
+                    const color = document.getElementById('borderColorPicker').value;
+                    const tab = getActiveTab();
+                    if (tab && tab.selectedNodeId) {
+                        const node = getNodeById(tab, tab.selectedNodeId);
+                        if (node) { node.borderColor = color; render(tab); saveAllToLocal(); showTip('边框色已应用'); }
+                    } else showTip('请先选中一个节点');
+                });
+
+                document.getElementById('applyEdgeColor').addEventListener('click', () => {
+                    const color = document.getElementById('edgeColorPicker').value;
+                    const tab = getActiveTab();
+                    if (tab && tab.selectedEdgeId) {
+                        const edge = getEdgeById(tab, tab.selectedEdgeId);
+                        if (edge) { edge.color = color; render(tab); saveAllToLocal(); showTip('连线颜色已应用'); }
+                    } else showTip('请先选中一条连线');
+                });
+            }
+
+            function initContextMenu() {
+                const menu = document.getElementById('contextMenu');
+                const ctxExportJson = document.getElementById('ctxExportJson');
+                const ctxExportPng = document.getElementById('ctxExportPng');
+                const ctxReplaceRect = document.getElementById('ctxReplaceRect');
+                const ctxReplaceCircle = document.getElementById('ctxReplaceCircle');
+                const ctxReplaceDiamond = document.getElementById('ctxReplaceDiamond');
+                const ctxReplaceStraight = document.getElementById('ctxReplaceStraight');
+                const ctxReplacePolyline = document.getElementById('ctxReplacePolyline');
+                const ctxReplaceBezier = document.getElementById('ctxReplaceBezier');
+                const ctxQuickFill = document.getElementById('ctxQuickFill');
+                const ctxQuickBorder = document.getElementById('ctxQuickBorder');
+                const ctxQuickEdgeColor = document.getElementById('ctxQuickEdgeColor');
+                const ctxNewSubgraph = document.getElementById('ctxNewSubgraph');
+                const ctxGotoSubgraph = document.getElementById('ctxGotoSubgraph');
+
+                let rightClickedTab = null;
+                let rightClickedNodeId = null;
+                let rightClickedEdgeId = null;
+
+                const canvasArea = document.getElementById('canvasContainer');
+                canvasArea.addEventListener('contextmenu', (e) => {
+                    if (!e.target.closest('.canvas-wrapper')) return;
+                    e.preventDefault();
+                    const tab = getActiveTab();
+                    if (!tab) return;
+
+                    const canvas = tab.canvas;
+                    const rect = canvas.getBoundingClientRect();
+                    const scaleX = canvas.width / rect.width;
+                    const scaleY = canvas.height / rect.height;
+                    const sx = (e.clientX - rect.left) * scaleX;
+                    const sy = (e.clientY - rect.top) * scaleY;
+                    const cp = screenToCanvas(tab, sx, sy);
+
+                    const clickedNode = getNodeAtPosition(tab, cp.x, cp.y);
+                    const clickedEdge = !clickedNode ? getEdgeAtPosition(tab, cp.x, cp.y) : null;
+
+                    rightClickedTab = tab;
+                    rightClickedNodeId = clickedNode ? clickedNode.id : null;
+                    rightClickedEdgeId = clickedEdge ? clickedEdge.id : null;
+
+                    if (clickedNode) {
+                        setSelection(tab, { nodeId: clickedNode.id });
+                        render(tab);
+                    } else if (clickedEdge) {
+                        setSelection(tab, { edgeId: clickedEdge.id });
+                        render(tab);
+                    }
+
+                    const nodeItems = [ctxReplaceRect, ctxReplaceCircle, ctxReplaceDiamond];
+                    const edgeItems = [ctxReplaceStraight, ctxReplacePolyline, ctxReplaceBezier];
+                    const colorItems = [ctxQuickFill, ctxQuickBorder, ctxQuickEdgeColor];
+
+                    const graphItems = [ctxNewSubgraph, ctxGotoSubgraph];
+                    if (clickedNode) {
+                        nodeItems.forEach(item => item.style.display = 'flex');
+                        edgeItems.forEach(item => item.style.display = 'none');
+                        ctxQuickFill.style.display = 'flex';
+                        ctxQuickBorder.style.display = 'flex';
+                        ctxQuickEdgeColor.style.display = 'none';
+                        ctxNewSubgraph.style.display = 'flex';
+                        ctxGotoSubgraph.style.display = clickedNode.linkToGraph ? 'flex' : 'none';
+                    } else if (clickedEdge) {
+                        nodeItems.forEach(item => item.style.display = 'none');
+                        edgeItems.forEach(item => item.style.display = 'flex');
+                        ctxQuickFill.style.display = 'none';
+                        ctxQuickBorder.style.display = 'none';
+                        ctxQuickEdgeColor.style.display = 'flex';
+                        graphItems.forEach(item => item.style.display = 'none');
+                    } else {
+                        nodeItems.forEach(item => item.style.display = 'none');
+                        edgeItems.forEach(item => item.style.display = 'none');
+                        colorItems.forEach(item => item.style.display = 'none');
+                        graphItems.forEach(item => item.style.display = 'none');
+                    }
+
+                    menu.style.display = 'block';
+                    const mw = menu.offsetWidth || 180, mh = menu.offsetHeight || 260;
+                    menu.style.left = Math.max(4, Math.min(e.clientX, window.innerWidth - mw - 8)) + 'px';
+                    menu.style.top = Math.max(4, Math.min(e.clientY, window.innerHeight - mh - 8)) + 'px';
+
+                    const closeMenu = () => {
+                        menu.style.display = 'none';
+                        document.removeEventListener('click', closeMenu);
+                    };
+                    setTimeout(() => document.addEventListener('click', closeMenu, { once: true }), 10);
+                });
+
+                ctxQuickFill.addEventListener('click', () => {
+                    document.getElementById('accordionMenuWrapper').classList.add('menu-visible');
+                    showTip('请在左侧菜单中使用填充色选择器');
+                    menu.style.display = 'none';
+                });
+                ctxQuickBorder.addEventListener('click', () => {
+                    document.getElementById('accordionMenuWrapper').classList.add('menu-visible');
+                    showTip('请在左侧菜单中使用边框色选择器');
+                    menu.style.display = 'none';
+                });
+                ctxQuickEdgeColor.addEventListener('click', () => {
+                    document.getElementById('accordionMenuWrapper').classList.add('menu-visible');
+                    showTip('请在左侧菜单中使用连线颜色选择器');
+                    menu.style.display = 'none';
+                });
+
+                ctxExportJson.addEventListener('click', () => {
+                    const tab = getActiveTab();
+                    if (tab) downloadJSON(exportTabJson(tab), `赤壁流程图_${tab.name}_${Date.now()}.json`);
+                    menu.style.display = 'none';
+                });
+
+                ctxExportPng.addEventListener('click', () => {
+                    const tab = getActiveTab();
+                    if (tab) exportTabImage(tab);
+                    menu.style.display = 'none';
+                });
+
+                function replaceNodeType(newType) {
+                    if (!rightClickedTab || !rightClickedNodeId) return;
+                    const tab = rightClickedTab;
+                    const node = getNodeById(tab, rightClickedNodeId);
+                    if (!node) return;
+
+                    const savedFill = node.fillColor;
+                    const savedBorder = node.borderColor;
+
+                    const center = getNodeCenter(node);
+                    let width, height;
+                    if (newType === 'circle') { width = 80; height = 80; }
+                    else if (newType === 'diamond') { width = 130; height = 100; }
+                    else { width = 150; height = 60; }
+
+                    node.type = newType;
+                    node.width = width;
+                    node.height = height;
+                    node.x = center.x - width / 2;
+                    node.y = center.y - height / 2;
+
+                    if (isValidColor(savedFill)) {
+                        node.fillColor = savedFill;
+                    } else {
+                        node.fillColor = DEFAULT_NODE_COLORS[newType]?.fill || '#1e2a4a';
+                    }
+                    if (isValidColor(savedBorder)) {
+                        node.borderColor = savedBorder;
+                    } else {
+                        node.borderColor = DEFAULT_NODE_COLORS[newType]?.border || '#3b82f6';
+                    }
+
+                    if (!node.text || node.text === '节点' || node.text === '开始/结束' || node.text === '分支') {
+                        node.text = newType === 'circle' ? '开始/结束' : (newType === 'diamond' ? '分支' : '节点');
+                    }
+
+                    setSelection(tab, { nodeId: node.id });
+                    render(tab); saveAllToLocal();
+                    showTip(`已替换为${newType === 'circle' ? '圆形' : (newType === 'diamond' ? '菱形' : '矩形')}节点，颜色已保留`);
+                    menu.style.display = 'none';
+                }
+
+                ctxReplaceRect.addEventListener('click', () => replaceNodeType('rect'));
+                ctxReplaceCircle.addEventListener('click', () => replaceNodeType('circle'));
+                ctxReplaceDiamond.addEventListener('click', () => replaceNodeType('diamond'));
+
+                function replaceEdgeType(toType) {
+                    if (!rightClickedTab || !rightClickedEdgeId) return;
+                    const tab = rightClickedTab;
+                    const edge = getEdgeById(tab, rightClickedEdgeId);
+                    if (!edge) return;
+
+                    if (edgeType(edge) === toType) {
+                        showTip(`已经是${typeLabel(toType)}连线`);
+                        menu.style.display = 'none';
+                        return;
+                    }
+
+                    // 三类型互转：折点/控制点共用同一组坐标，原样保留，不重算、不弹框
+                    edge.type = toType;
+                    edge.polyline = toType === 'polyline';
+                    if (toType === 'straight') {
+                        edge.bendPoints = null;
+                        edge.manualBend = false;
+                        edge._layoutKey = null;
+                    } else {
+                        const pts = edge.bendPoints;
+                        if (!Array.isArray(pts) || pts.length !== 2 ||
+                            !pts.every(pt => pt && Number.isFinite(Number(pt.x)) && Number.isFinite(Number(pt.y)))) {
+                            edge.bendPoints = getBendPoints(tab, { ...edge, type: toType });
+                        }
+                        // 记录当前节点位置：render 据此跳过本轮重算（坐标沿用）；
+                        // 之后拖节点时布局键变化，控制点自动跟随，不再挪用 manualBend 无差别锁定
+                        const fromNode = getNodeById(tab, edge.from), toNode = getNodeById(tab, edge.to);
+                        if (fromNode && toNode) {
+                            const fc = getNodeCenter(fromNode), tc = getNodeCenter(toNode);
+                            edge._layoutKey = fc.x + ',' + fc.y + '|' + tc.x + ',' + tc.y;
+                        }
+                    }
+
+                    setSelection(tab, { edgeId: edge.id });
+                    render(tab); saveAllToLocal();
+                    showTip(`已替换为${typeLabel(toType)}连线`);
+                    menu.style.display = 'none';
+                }
+
+                ctxReplaceStraight.addEventListener('click', () => replaceEdgeType('straight'));
+                ctxReplacePolyline.addEventListener('click', () => replaceEdgeType('polyline'));
+                ctxReplaceBezier.addEventListener('click', () => replaceEdgeType('bezier'));
+
+                ctxNewSubgraph.addEventListener('click', () => {
+                    if (!rightClickedTab || !rightClickedNodeId) return;
+                    const parent = rightClickedTab;
+                    const node = getNodeById(parent, rightClickedNodeId);
+                    if (!node) return;
+                    const childName = node.text || '子流程';
+                    const child = createNewTab(childName);
+                    child.parentId = parent.id;
+                    node.linkToGraph = String(child.id);
+                    saveAllToLocal(); render(parent);
+                    menu.style.display = 'none';
+                    showTip(`已创建子图「${childName}」，节点已挂跳转角标`);
+                });
+
+                ctxGotoSubgraph.addEventListener('click', () => {
+                    if (!rightClickedTab || !rightClickedNodeId) return;
+                    const node = getNodeById(rightClickedTab, rightClickedNodeId);
+                    if (!node || !node.linkToGraph) return;
+                    const target = tabs.find(t => String(t.id) === String(node.linkToGraph));
+                    if (target) switchTab(target.id);
+                    else showTip('目标子图不存在，跳转已取消');
+                    menu.style.display = 'none';
+                });
+            }
+
+            function zoomByFactor(tab, factor) {
+                if (!tab) return;
+                const canvas = tab.canvas;
+                const sx = canvas.width / 2;
+                const sy = canvas.height / 2;
+                const before = screenToCanvas(tab, sx, sy);
+                const newScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, tab.scale * factor));
+                if (newScale === tab.scale) return;
+                tab.scale = newScale;
+                tab.canvasOffsetX = sx - before.x * tab.scale;
+                tab.canvasOffsetY = sy - before.y * tab.scale;
+                render(tab);
+                updateZoomIndicator(tab);
+                saveAllToLocal();
+            }
+
+            function resetView(tab) {
+                if (!tab) return;
+                tab.scale = 1;
+                tab.canvasOffsetX = 0;
+                tab.canvasOffsetY = 0;
+                render(tab);
+                updateZoomIndicator(tab);
+                saveAllToLocal();
+            }
+
+            function init() {
+                initMenu(); initContextMenu(); initColorPanel();
+                const loaded = loadFromLocal();
+                if (!loaded || tabs.length === 0) {
+                    const tab = createNewTab('默认画布');
+                }
+                document.getElementById('addTabBtn').addEventListener('click', () => createNewTab());
+                document.getElementById('addRectBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab) addNode(tab, 'rect', 300 + Math.random() * 100, 200 + Math.random() * 100, '矩形节点'); });
+                document.getElementById('addCircleBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab) addNode(tab, 'circle', 300 + Math.random() * 100, 200 + Math.random() * 100, '开始/结束'); });
+                document.getElementById('addDiamondBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab) addNode(tab, 'diamond', 300 + Math.random() * 100, 200 + Math.random() * 100, '分支'); });
+                document.getElementById('straightLineBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab) { tab.connectMode = tab.connectMode === 'straight' ? null : 'straight'; tab.connectSourceNodeId = null; updateMenuButtons(tab); render(tab); } });
+                document.getElementById('polylineBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab) { tab.connectMode = tab.connectMode === 'polyline' ? null : 'polyline'; tab.connectSourceNodeId = null; updateMenuButtons(tab); render(tab); } });
+                document.getElementById('bezierBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab) { tab.connectMode = tab.connectMode === 'bezier' ? null : 'bezier'; tab.connectSourceNodeId = null; updateMenuButtons(tab); render(tab); } });
+                document.getElementById('zoomInBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab) zoomByFactor(tab, WHEEL_FACTOR); });
+                document.getElementById('zoomOutBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab) zoomByFactor(tab, 1 / WHEEL_FACTOR); });
+                document.getElementById('resetViewBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab) resetView(tab); });
+                document.getElementById('deleteSelectedBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab) deleteSelected(tab); });
+                document.getElementById('exportJsonBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab) downloadJSON(exportTabJson(tab), `赤壁流程图_${tab.name}_${Date.now()}.json`); });
+                document.getElementById('exportPackBtn').addEventListener('click', () => downloadJSON(exportPackJson(), `赤壁流程图_整包_${Date.now()}.json`));
+                document.getElementById('importPackBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+                document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+                document.getElementById('fileInput').addEventListener('change', (e) => {
+                    const tab = getActiveTab(); const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            try {
+                                let raw = ev.target.result;
+                                if (typeof raw === 'string' && raw.charCodeAt(0) === 0xFEFF) raw = raw.slice(1);
+                                const probe = JSON.parse(raw);
+                                if (probe.format === 'huogong-pack') importPackJson(raw);
+                                else if (tab) importTabJson(tab, raw);
+                                else showTip('请先新建一个画布');
+                            } catch (err) { showTip('JSON解析失败'); }
+                        };
+                        reader.readAsText(file);
+                    }
+                    e.target.value = '';
+                });
+                document.getElementById('clearBtn').addEventListener('click', () => { const tab = getActiveTab(); if (tab && confirm('确定清空当前画布？')) clearTab(tab); });
+                document.getElementById('clearAllBtn').addEventListener('click', () => {
+                    if (!confirm('【第 1 次确认】确定清除所有本地存储吗？\n所有画布、节点、连线都将被清空。')) return;
+                    if (!confirm('【第 2 次确认】此操作不可恢复！\n将删除全部标签页与本地数据，确定继续吗？')) return;
+                    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('flowchart_multitab_v4'); } catch (e) {}
+                    tabs.forEach(t => t.wrapper?.remove());
+                    document.querySelectorAll('.tab-item').forEach(el => el.remove());
+                    tabs = []; activeTabId = null; nextTabId = 1;
+                    const crumb = document.getElementById('breadcrumbBar'); if (crumb) { crumb.innerHTML = ''; crumb.classList.remove('visible'); }
+                    createNewTab('默认画布');
+                    showTip('本地存储已清空，已重建默认画布');
+                });
+                const pasteArea = document.getElementById('pasteArea');
+                const pasteText = document.getElementById('pasteText');
+                document.getElementById('pasteImportBtn').addEventListener('click', () => { pasteArea.style.display = pasteArea.style.display === 'none' ? 'block' : 'none'; if (pasteArea.style.display === 'block') pasteText.focus(); });
+                document.getElementById('pasteCancelBtn').addEventListener('click', () => { pasteArea.style.display = 'none'; pasteText.value = ''; });
+                document.getElementById('pasteConfirmBtn').addEventListener('click', () => {
+                    const raw = pasteText.value.trim();
+                    if (!raw) { showTip('请先粘贴 JSON 代码'); return; }
+                    try {
+                        const probe = JSON.parse(raw);
+                        if (probe.format === 'huogong-pack') importPackJson(raw);
+                        else importTabJson(getActiveTab(), raw);
+                        pasteArea.style.display = 'none'; pasteText.value = '';
+                    } catch (err) { showTip('JSON 解析失败，请检查格式'); }
+                });
+                window.addEventListener('resize', () => { tabs.forEach(t => { resizeCanvas(t); render(t); }); });
+                window.addEventListener('keydown', (e) => { if ((e.key === 'Delete' || e.key === 'Backspace') && document.activeElement === document.body) { const tab = getActiveTab(); if (tab) deleteSelected(tab); } });
+            }
+
+            init();
+        })();
+    </script>
+<script>
+
+        /* === 明暗主题切换 + 本地记忆 === */
+        (function initTheme(){
+            const KEY = 'superteam_theme_chibi';
+            const switcher = document.getElementById('themeToggle');
+            if(!switcher) return;
+            function apply(theme){
+                if(theme==='light') document.body.classList.add('light');
+                else document.body.classList.remove('light');
+                switcher.querySelectorAll('.switch-icon').forEach(function(ic){
+                    ic.classList.toggle('active', ic.getAttribute('data-theme')===theme);
+                });
+                // 主题切换后重绘画布内部绘制层，保证 canvas 内容同步换色
+                if (typeof getActiveTab === 'function' && typeof render === 'function') {
+                    try { const t = getActiveTab(); if (t) render(t); } catch (e) {}
+                }
+            }
+            var saved = 'dark';
+            try { saved = localStorage.getItem(KEY) || 'dark'; } catch(e){}
+            apply(saved);
+            switcher.addEventListener('click', function(e){
+                var ic = e.target.closest('.switch-icon');
+                if(!ic) return;
+                var t = ic.getAttribute('data-theme');
+                apply(t);
+                try { localStorage.setItem(KEY, t); } catch(e){}
+            });
+        })();
+</script>
+</body>
+</html>

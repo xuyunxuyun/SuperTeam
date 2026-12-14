@@ -1,0 +1,8 @@
+/**
+ * Bundled by jsDelivr using Rollup v4.62.2 and esbuild v0.28.1.
+ * Original file: /npm/@jsquash/oxipng@2.3.0/index.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+import{threads as r}from"/npm/wasm-feature-detect@1.6.1/+esm";const s={level:2,interlace:!1,optimiseAlpha:!1};async function l(i){const{default:t,initThreadPool:e,optimise:n,optimise_raw:o}=await import("/npm/@jsquash/oxipng@2.3.0/codec/pkg-parallel/squoosh_oxipng.js/+esm");return await t(i),await e(globalThis.navigator.hardwareConcurrency),{optimise:n,optimise_raw:o}}async function c(i){const{default:t,optimise:e,optimise_raw:n}=await import("/npm/@jsquash/oxipng@2.3.0/codec/pkg/squoosh_oxipng.js/+esm");return await t(i),{optimise:e,optimise_raw:n}}let a;async function f(i){var t;if(!a){const e=((t=globalThis.navigator)===null||t===void 0?void 0:t.hardwareConcurrency)>1;typeof self<"u"&&typeof WorkerGlobalScope<"u"&&self instanceof WorkerGlobalScope&&e&&await r()?a=l(i):a=c(i)}return a}async function p(i,t={}){const e={...s,...t},{optimise:n,optimise_raw:o}=await f();return i instanceof ImageData?o(i.data,i.width,i.height,e.level,e.interlace,e.optimiseAlpha).buffer:n(new Uint8Array(i),e.level,e.interlace,e.optimiseAlpha).buffer}export{p as optimise};
+//# sourceMappingURL=/sm/889922c61d5b0fb5f978ec46699de8dfb89af1c8f7b4efd2de383f1e737da635.map

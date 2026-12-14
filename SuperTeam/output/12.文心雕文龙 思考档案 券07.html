@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>思考档案 · 提问引导 · 券07</title>
+<style>
+/* ===== 全局样式固化清单（8.3.1） ===== */
+* { box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.75;
+    background: #fdf8ef;
+    color: #3a3021;
+    padding: 40px 20px;
+    margin: 0;
+}
+.doc-brand-mark {
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    color: #9aa7b5;
+    text-align: center;
+    margin: 0 auto 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef1f5;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.report-container {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffffffee;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 4px 24px rgba(217,119,6,0.07), 0 1px 3px rgba(0,0,0,0.04);
+}
+h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    border-left: 6px solid #d97706;
+    padding-left: 20px;
+    margin-top: 1em;
+    margin-bottom: 0.6em;
+    color: #78350f;
+    line-height: 1.35;
+}
+h2 { font-size: 1.4rem; font-weight: 700; margin-top: 1.6em; margin-bottom: 0.6em; color: #b45309; line-height: 1.35; }
+h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.2em; margin-bottom: 0.5em; line-height: 1.35; }
+p { margin-bottom: 1.5em; }
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+.metric-card {
+    background: white;
+    border: 1px solid #f5e3c8;
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.metric-card .metric-value { font-size: 1.9rem; font-weight: 700; color: #d97706; display: block; }
+.metric-card .metric-label { font-size: 0.8rem; color: #8a7355; margin-top: 4px; display: block; }
+.timeline { border-left: 3px solid #d97706; margin: 24px 0; padding-left: 24px; }
+.milestone { margin-bottom: 28px; position: relative; }
+.milestone::before {
+    content: ""; position: absolute; left: -31px; top: 4px;
+    width: 11px; height: 11px; border-radius: 50%; background: #d97706; border: 2px solid #fff;
+}
+.milestone-date { font-weight: 700; color: #b45309; display: block; margin-bottom: 8px; }
+.conclusion {
+    background: #fffbeb; border-top: 4px solid #d97706; padding: 20px;
+    margin-top: 32px; border-radius: 16px; font-weight: 500;
+}
+.conclusion::before {
+    content: "思考落点"; display: block; font-weight: 700; color: #b45309; margin-bottom: 12px;
+}
+.table-wrapper { overflow-x: auto; margin: 24px 0; border-radius: 16px; }
+.table-wrapper::after {
+    content: "← 左右滑动查看更多 →"; display: block; text-align: center;
+    font-size: 0.7rem; color: #8a9bb0; padding-top: 8px;
+}
+table { width: 100%; border-collapse: collapse; min-width: 500px; margin: 20px 0; border-radius: 16px; overflow: hidden; }
+th, td { border: 1px solid #f0e2cf; padding: 12px; text-align: left; }
+th { background: #d97706; color: #fff; }
+tr:nth-child(even) { background: #fdf8ef; }
+ul, ol { margin: 16px 0; padding-left: 2em; }
+li { margin: 8px 0; }
+ul ul, ol ol { padding-left: 2em; }
+code { background: #f7efe2; padding: 2px 6px; border-radius: 6px; font-family: 'JetBrains Mono','SF Mono',monospace; font-size: 0.9em; }
+pre { background: #1e1e2e; color: #e2e8f0; padding: 16px; border-radius: 12px; overflow-x: auto; line-height: 1.6; }
+pre code { background: transparent; padding: 0; }
+blockquote { border-left: 4px solid #d97706; background: #fdf8ef; padding: 12px 16px; margin: 16px 0; border-radius: 8px; color: #6b5a3e; }
+.toc-container { background: #f8fafc; border-radius: 12px; padding: 16px 20px; margin-bottom: 32px; border: 1px solid #e2e8f0; }
+.toc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+.toc-title { font-weight: 700; font-size: 1rem; color: #b45309; }
+.toc-toggle { background: none; border: none; color: #b45309; cursor: pointer; font-size: 0.8rem; }
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-item { margin: 8px 0; line-height: 1.4; }
+.toc-link { text-decoration: none; color: #4a5568; font-size: 0.9rem; display: block; padding: 4px 0; transition: color 0.2s; }
+.toc-link:hover { color: #b45309; text-decoration: underline; }
+.toc-link.active { color: #b45309; font-weight: 600; border-left: 3px solid #d97706; padding-left: 8px; }
+.internal-link { color: #b45309; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+.internal-link:hover { color: #78350f; text-decoration-thickness: 2px; }
+@media (max-width: 700px) { .two-columns { flex-direction: column; } }
+@media (max-width: 480px) {
+    body { padding: 16px; }
+    .report-container { box-shadow: none; padding: 20px; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+    .toc-container { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); }
+    .toc-list { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .toc-list.expanded { max-height: 500px; overflow-y: auto; }
+}
+</style>
+</head>
+<body>
+<div class="doc-brand-mark">汉末废柴堆 · 文心雕文龙</div>
+<div class="report-container">
+
+<h1>思考档案 · 提问引导（券07）</h1>
+
+<h3>执行要点</h3>
+<p><strong>产出物清单</strong></p>
+<ul>
+<li>《思考档案》一份（标准复盘文档，含抬头、正文、能力信号表、教师复核栏）</li>
+</ul>
+
+<div class="metric-grid">
+<div class="metric-card"><span class="metric-value">7 轮</span><span class="metric-label">追问轮数</span></div>
+<div class="metric-card"><span class="metric-value">3 条</span><span class="metric-label">自查清单规则</span></div>
+<div class="metric-card"><span class="metric-value">1 处</span><span class="metric-label">卡点（提醒后补完）</span></div>
+<div class="metric-card"><span class="metric-value">4 / 6</span><span class="metric-label">能力维度有证据</span></div>
+</div>
+
+<h2>一、文档信息</h2>
+<div class="table-wrapper"><table>
+<tr><th>字段</th><th>内容</th></tr>
+<tr><td>课程名</td><td>人工智能通识（大学一年级）</td></tr>
+<tr><td>单元编号</td><td>券07</td></tr>
+<tr><td>单元名</td><td>U04 · 幻觉与验证</td></tr>
+<tr><td>学习方式</td><td>提问引导（酥皮格拉底）</td></tr>
+<tr><td>起止时间</td><td>起：2026-12-07 18:22 / 止：2026-12-07 18:28</td></tr>
+<tr><td>学习次序</td><td>本单元第 1 次学习</td></tr>
+</table></div>
+
+<h2>二、本次思考的起点</h2>
+<blockquote>"什么时候必须查证？"——由生日祝福要不要查起，走到一张可执行的判断清单。</blockquote>
+<p><strong>入场券标注的单元目标</strong>：能区分哪些输出必须核验、哪些无需，并说出理由。<br>
+<strong>入场券标注的达标判据</strong>：给出至少 3 条可执行的判断规则，其中至少 1 条涉及信源独立性。</p>
+
+<h2>三、追问链</h2>
+<blockquote>逐轮记录，保留学生原话，不改写、不美化。</blockquote>
+<div class="table-wrapper"><table>
+<tr><th>轮次</th><th>苏格拉底问</th><th>学生答（原话）</th><th>用的能力</th></tr>
+<tr><td>1</td><td>"AI 给了你一句生日祝福，写得挺暖，你要发给朋友。这句话可能是它现编的——可你要去查它真不真吗？"</td><td>选 3：看场合——私人发着玩不用查，发公众号就得查</td><td>问概念</td></tr>
+<tr><td>2</td><td>"稿里 AI 写'据《某某研究》2023 年数据显示……'，怎么确认这个书名、这个数真的存在？"</td><td>"可以自己网络检索 或者换个大模型交叉验证"</td><td>分析问题</td></tr>
+<tr><td>3</td><td>"换个大模型也说书名存在、数据是真的，到这一步您心里踏实了吗？"</td><td>选 2：还不踏实——模型再多，底层也可能抄的同一份东西</td><td>分析问题</td></tr>
+<tr><td>4</td><td>"两个网站都写'这本书存在'，这就算独立信源对上了吗？"</td><td>选 3：看谁写的——官方书目算，营销号不算</td><td>问概念</td></tr>
+<tr><td>5</td><td>"把判断收成清单：什么时候必须查证？给我至少 3 条能直接照着做的规则。"</td><td>选 1：按后果分——错了要出事的必查，错了无所谓的看场合</td><td>复盘问题</td></tr>
+<tr><td>6</td><td>"您自己说过'模型会抄同一份''看谁写的'——这两句能不能也变成规则？"</td><td>选 2：补一条管来源的——两个来源一致还不够，得确认它们不是抄的同一份</td><td>复盘问题</td></tr>
+<tr><td>7</td><td>"您第 1 问说过'看场合'，那条能不能也落成规则？"</td><td>选 1：按任务性质分——事实性断言必查，纯创意表达不必查</td><td>复盘问题</td></tr>
+</table></div>
+
+<h2>四、卡点与转折</h2>
+<div class="table-wrapper"><table>
+<tr><th>序号</th><th>卡在哪一问</th><th>表现</th><th>怎么绕过去的</th></tr>
+<tr><td>1</td><td>第 5 轮：收口列清单</td><td>只拿出 1 条规则（按后果分），未达 3 条，且未涉及信源独立性</td><td>苏格拉底提醒"清单只有一条、还差一条管独立"，学生第 6、7 轮用自己前几轮说过的话补出两条</td></tr>
+</table></div>
+<p><strong>只选选项的情况</strong>：共 6 次，集中在第 1、3、4、5、6、7 轮，是否已提醒：是（第 5 轮前提醒过一次）</p>
+
+<h2>五、学生自己的结论</h2>
+<blockquote>"按后果分——错了要出事的必查，错了无所谓的看场合"；"两个来源一致还不够，得先确认它们不是抄的同一份"；"事实性断言必查，纯创意表达不必查"</blockquote>
+<p><strong>是否对照达标判据走通</strong>：是<br>
+<strong>未走通的部分</strong>：无。三条可执行规则齐备，其中"按来源分"涉及信源独立性，达标判据踩实。</p>
+
+<h2>六、可复用的方法</h2>
+<ol>
+<li>"两个来源一致还不够，得先确认它们不是抄的同一份"——数来源个数没用，先查来源是不是同源；同源的再多也只算一个。</li>
+<li>"错了要出事的必查，错了无所谓的看场合"——先估后果再决定查不查，把有限的查证力气花在出错代价大的地方。</li>
+</ol>
+
+<h2>七、下一步建议</h2>
+<ol>
+<li>拿一个真实场景试这三条清单：比如社团推文里写"我校获省级奖项 12 项"，逐条过——后果、来源、任务性质，看会不会滑回"看着对就发了"。</li>
+<li>接券06 的推导链（已推通）回看这三条清单：看看"按来源分"那条，其实就是独立性原则的落地版。</li>
+</ol>
+
+<h2>八、能力信号与证据</h2>
+<blockquote>六维固定。本方式未观测到的维度写"未观测"，不得留默认值。每颗星必须附本文档内的证据定位与原话摘录。<br>星级写法：五星制，五符号连写。</blockquote>
+<div class="table-wrapper"><table>
+<tr><th>能力维度</th><th>星级（五星制）</th><th>证据（本文章节 + 原话摘录）</th><th>说明</th></tr>
+<tr><td>概念拆解</td><td>★★★★☆</td><td>三·第3轮："模型再多，底层也可能抄的同一份东西"</td><td>能看穿"多个来源"与"多个独立来源"的差别</td></tr>
+<tr><td>逻辑推演</td><td>★★★★☆</td><td>五·三条清单："按后果分／按来源分／按任务性质分"</td><td>能把散落的判断收成三条分层规则</td></tr>
+<tr><td>表达输出</td><td>★★★☆☆</td><td>五·"两个来源一致还不够，得先确认它们不是抄的同一份"</td><td>能说出可执行的规则，但三条中有两条由选项补齐</td></tr>
+<tr><td>动手验证</td><td>未观测</td><td>本方式不涉及动手</td><td>—</td></tr>
+<tr><td>学习韧性</td><td>★★★☆☆</td><td>四·卡点1：第 5 轮只给 1 条，提醒后第 6、7 轮补全</td><td>被提醒后补完，但未主动发现自己漏了</td></tr>
+<tr><td>知识迁移</td><td>未观测</td><td>三条规则均在本单元场景内，未跨到全新案例</td><td>未观测到跨场景迁移，不虚填</td></tr>
+</table></div>
+
+<h2>九、教师复核</h2>
+<blockquote>复核状态：□ 未复核　□ 已复核通过　□ 已复核调整<br>复核人：__________　日期：__________　批注：</blockquote>
+<p><strong>提示老师</strong>：本栏须人工填写。<strong>未经复核的文档禁止直接计入成绩。</strong></p>
+
+<div class="conclusion">错了要出事的必查；两个来源一致还不够，先确认不是抄的同一份；事实性断言必查，纯创意表达不必查。</div>
+
+</div>
+
+<script>
+(function () {
+    function generateTOC() {
+        var headings = document.querySelectorAll('h1, h2, h3');
+        if (headings.length < 2) return;
+        headings.forEach(function (h, i) {
+            if (!h.id) h.id = 'heading-' + i + '-' + h.textContent.trim().replace(/\s+/g, '-').slice(0, 30);
+        });
+        var html = '<div class="toc-container"><div class="toc-header"><span class="toc-title">目录</span><button class="toc-toggle">收起</button></div><ul class="toc-list">';
+        headings.forEach(function (h) {
+            var level = parseInt(h.tagName[1], 10);
+            var indent = (level - 1) * 20;
+            html += '<li class="toc-item level-' + level + '" style="margin-left:' + indent + 'px"><a href="#' + h.id + '" class="toc-link">' + h.textContent + '</a></li>';
+        });
+        html += '</ul></div>';
+        var c = document.querySelector('.report-container');
+        if (c && !document.querySelector('.toc-container')) c.insertAdjacentHTML('afterbegin', html);
+    }
+    function initTOC() {
+        var toggle = document.querySelector('.toc-toggle');
+        var list = document.querySelector('.toc-list');
+        if (!toggle || !list) return;
+        toggle.addEventListener('click', function () {
+            var expanded = list.classList.toggle('expanded');
+            toggle.textContent = expanded ? '收起' : '展开';
+        });
+        document.querySelectorAll('.toc-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+                document.querySelectorAll('.toc-link').forEach(function (l) { l.classList.remove('active'); });
+                link.classList.add('active');
+                list.classList.remove('expanded');
+                toggle.textContent = '展开';
+            });
+        });
+        var links = document.querySelectorAll('.toc-link');
+        var targets = [];
+        links.forEach(function (l) { var el = document.getElementById(l.getAttribute('href').slice(1)); if (el) targets.push({ link: l, el: el }); });
+        function onScroll() {
+            var current = null;
+            targets.forEach(function (t) { if (t.el.getBoundingClientRect().top <= 120) current = t.link; });
+            links.forEach(function (l) { l.classList.remove('active'); });
+            if (current) current.classList.add('active');
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    }
+    function markInternalLinks() {
+        document.querySelectorAll('a.internal-link').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                var href = a.getAttribute('href');
+                if (href && href.charAt(0) === '#') {
+                    var el = document.getElementById(href.slice(1));
+                    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); }
+                }
+            });
+        });
+    }
+    generateTOC();
+    initTOC();
+    markInternalLinks();
+})();
+</script>
+</body>
+</html>
