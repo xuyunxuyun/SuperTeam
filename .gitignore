@@ -1,0 +1,19 @@
+# 只推送 .workbuddy 与 SuperTeam 两个目录，其余一律忽略
+/*
+
+# 放行 .gitignore 自身与两个要分享的目录
+!.gitignore
+!.workbuddy/
+!SuperTeam/
+
+# 忽略自用目录（兜底，双重保险）
+documents/
+project/
+
+# 忽略系统与编辑器杂项
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
