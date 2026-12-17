@@ -162,3 +162,48 @@ body {
 })();
 </script>
 ```
+
+## 群聊风 HTML 结构模板（占位符契约）
+
+> 导出的 DOM 结构在此固化，逐字符复用，保证每次导出一致。上方 CSS/JS 为样式与头像着色资产，本节只管 HTML 骨架。占位符 `{{字段}}` 渲染时替换。用户发言一律 self 类、姓名固定显示"我"。
+
+**整体骨架**：
+```
+<div class="group-chat" data-current-user="我">
+  <div class="chat-header">
+    <span class="group-name">{{群名}}</span>
+    <span class="group-members">{{成员概览}}</span>
+    <span class="chat-type">群聊记录</span>
+  </div>
+  <div class="messages-list">
+    {{消息序列}}
+  </div>
+</div>
+```
+> `{{消息序列}}` 由下方"发言行"与"系统事件行"按时间先后拼成。
+
+**发言行**（每条一条；发言人=用户时 class=`message self`、姓名填"我"，其余 class=`message other`）：
+```
+<div class="message {{self|other}}" data-sender="{{姓名}}">
+  <div class="avatar" data-name="{{姓名}}" style="background:hsl({{姓名哈希%360}}, 30%, 70%);">{{姓名首字}}</div>
+  <div class="msg-content">
+    <div class="meta"><span class="name">{{姓名}}</span><span class="time">{{hh:mm}}</span></div>
+    <div class="bubble">{{说的话}}</div>
+  </div>
+</div>
+```
+
+**系统事件行**（加载／卸载／切换等事件，无头像、居中）：
+```
+<div class="system-message">{{系统事件}}</div>
+```
+
+**字段规则**：
+- **头像**：圆形，`data-name`=姓名，圆内放**姓名第一个字**；底色 `hsl(hashCode(姓名)%360, 30%, 70%)` 在生成时算好写进 `style`（哈希算法见 prompt 1.5 与上方 JS）；不在 HTML 写死其它色值。用户本人按"我"字算哈希。
+- **姓名**：用户本人固定显示"我"、`class="message self"`（右侧）；其他人显示真实姓名、`class="message other"`（左侧）。生成时写死 self/other，不依赖运行时识别。
+- **时间**：该条发言时间，格式 `hh:mm`（24 小时制）。
+- **说的话**：正文入 `.bubble`；@提及可用 `<span class="mention">@人名</span>` 包裹。
+- **系统事件**：入 `.system-message`，独立成行、居中，无头像无姓名。
+- **顺序**：`{{消息序列}}` 严格按时间先后排列。
+
+**自检**：任一用户发言未标 self 或姓名非"我"、任一时间非 `hh:mm`、任一头像缺 `data-name` 或底色非哈希 hsl 即判失败，重生成后再导出。

@@ -10,6 +10,9 @@
 documents/
 project/
 
+# 本地环境提示文件（仅提示 WorkBuddy，绝不上传）
+AGENTS.md
+
 # 忽略系统与编辑器杂项
 .DS_Store
 Thumbs.db
