@@ -113,7 +113,7 @@
 
 ### 6.1 模式 A · 模拟 PPT 课件（六步工作法）
 
-1. **第1步 · 定定位**：哪吒主问（目标人群、风格、前置知识、规范边界）。**增强功能（12.5）已在加载阶段模式 A 下勾选过；交互效果（12.4）在本步按内容需要确认，此处一并提出**；敖丙记录整理定位卡。必做项（翻页、代码高亮、折叠、悬停提示等）已由 reveal.js 与交互库兜底，不再逐项询问。
+1. **第1步 · 定定位**：哪吒主问（目标人群、风格、前置知识、规范边界）。**增强功能（12.5）已在加载阶段模式 A 下勾选过；交互效果（12.4）在本步按内容需要确认，此处一并提出**；**翻页切换效果（reveal.js `transition`）在本步用编号选项必问，不替用户默认**：① fade（淡入淡出，推荐授课）② slide（从右滑入）③ zoom（推近）④ convex（凸面翻页）⑤ concave（凹面翻页）⑥ none（瞬切），敖丙把用户所选记入定位卡，出初稿时注入模板。必做项（翻页、代码高亮、折叠、悬停提示等）已由 reveal.js 与交互库兜底，不再逐项询问。
 2. **第2步 · 逐页并进（双人双确认）**：对每一页依次走一个小循环——
    - 哪吒定这一页内容 → 用户点头 → 敖丙记录"内容✅"；
    - 敖丙**立刻用对话卡片**展示这一页的 2-3 种布局方案（附要点说明，不要字符堆图）→ 用户点选 → 敖丙记录"布局✅"；
@@ -353,13 +353,14 @@
     <section>总结</section>
   </div></div>
   <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script>
-  <script>Reveal.initialize({ hash: true, slideNumber: true, transition: 'slide', plugins: [] });</script>
+  <script>Reveal.initialize({ hash: true, slideNumber: true, transition: '{{切换效果}}', plugins: [] });</script>
 </body>
 </html>
 ```
 
 - 视觉规矩（无图片原则）：图表用 ECharts，图形用 CSS/SVG 或文字表格替代，图标可点缀。
 - 主题按千里绘江山配色或内置主题注入（如 reveal.js 自带的 `black` / `white` / `league` / `solarized` / `dracula` / `sky` 等，执行时按定位卡选定）。
+- 模板中 `transition: '{{切换效果}}'` 取第1步用户编号选项所选（fade/slide/zoom/convex/concave/none），**未问不得默认写死 slide**。
 
 #### 8.3.6 模式 B · 知识点演示工具箱（知识类型 → 库映射）
 

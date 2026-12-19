@@ -1586,21 +1586,26 @@ function createInternalLinks() {
     });
     
     // 2. 获取所有标题的映射（ID → 文本 + 序号）
+    // 兜底：不依赖 8.7.1 的执行顺序，无 id 的标题在此补 id，避免映射值为空
     const headings = document.querySelectorAll('h1, h2, h3');
     const headingMap = new Map();
     headings.forEach((heading, idx) => {
+        if (!heading.id) heading.id = `heading-${idx}-${heading.textContent.trim().replace(/\s+/g, '-').slice(0, 30)}`;
         const text = heading.textContent.trim();
         headingMap.set(idx + 1, { id: heading.id, text: text });
         headingMap.set(text, { id: heading.id, text: text });
     });
-    
+
+    // 查不到锚点时不生成链接，保留原文，杜绝 href="#" 空锚点（空锚点在 iframe/srcdoc 中会跳回父页面）
+    const linkOrText = (id, match) => id ? `<a href="#${id}" class="internal-link">${match}</a>` : match;
+
     // 3. 扫描段落中的引用模式
     const paragraphs = document.querySelectorAll('p, li, .card, blockquote');
     const patterns = [
-        { regex: /详见第(\d+)章/g, type: 'heading', replacer: (match, num) => `<a href="#${headingMap.get(parseInt(num))?.id || ''}" class="internal-link">${match}</a>` },
-        { regex: /见第(\d+)节/g, type: 'heading', replacer: (match, num) => `<a href="#${headingMap.get(parseInt(num))?.id || ''}" class="internal-link">${match}</a>` },
-        { regex: /参考["「](.+?)["」]/g, type: 'heading', replacer: (match, text) => `<a href="#${headingMap.get(text)?.id || ''}" class="internal-link">${match}</a>` },
-        { regex: /如["「](.+?)["」]所述/g, type: 'heading', replacer: (match, text) => `<a href="#${headingMap.get(text)?.id || ''}" class="internal-link">${match}</a>` },
+        { regex: /详见第(\d+)章/g, type: 'heading', replacer: (match, num) => linkOrText(headingMap.get(parseInt(num))?.id, match) },
+        { regex: /见第(\d+)节/g, type: 'heading', replacer: (match, num) => linkOrText(headingMap.get(parseInt(num))?.id, match) },
+        { regex: /参考["「](.+?)["」]/g, type: 'heading', replacer: (match, text) => linkOrText(headingMap.get(text)?.id, match) },
+        { regex: /如["「](.+?)["」]所述/g, type: 'heading', replacer: (match, text) => linkOrText(headingMap.get(text)?.id, match) },
         { regex: /如图(\d+)/g, type: 'figure', replacer: (match, num) => `<a href="#fig-${num}" class="internal-link">${match}</a>` },
         { regex: /见表(\d+)/g, type: 'figure', replacer: (match, num) => `<a href="#tbl-${num}" class="internal-link">${match}</a>` },
         { regex: /如代码块(\d+)/g, type: 'figure', replacer: (match, num) => `<a href="#code-${num}" class="internal-link">${match}</a>` }
