@@ -6,7 +6,7 @@
 !.workbuddy/
 !SuperTeam/
 
-# wechat/ 故意不同步 GitHub：它在共享盘上天然多机可见，靠 wechat/SYNC.md 做多对话接力
+# _wechat/ 故意不同步 GitHub：它在共享盘上天然多机可见，靠 _wechat/SYNC.md 做多对话接力
 
 # 忽略自用目录（兜底，双重保险）
 documents/
