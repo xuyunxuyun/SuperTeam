@@ -1,11 +1,12 @@
-# 只推送 .workbuddy、SuperTeam、wechat 三个目录，其余一律忽略
+# 只推送 .workbuddy 与 SuperTeam 两个目录，其余一律忽略
 /*
 
-# 放行 .gitignore 自身与三个要分享的目录
+# 放行 .gitignore 自身与两个要分享的目录
 !.gitignore
 !.workbuddy/
 !SuperTeam/
-!wechat/
+
+# wechat/ 故意不同步 GitHub：它在共享盘上天然多机可见，靠 wechat/SYNC.md 做多对话接力
 
 # 忽略自用目录（兜底，双重保险）
 documents/
